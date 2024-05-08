@@ -37,6 +37,7 @@ Vagrant.configure("2") do |config|
       systemctl disable gsad || true
       systemctl disable redis-server || true
       systemctl disable xrdp || true
+      systemctl disable opensnitch || true
       if [ -x "$(which updatedb 2>/dev/null)" ]; then
           updatedb
       fi
@@ -46,8 +47,8 @@ Vagrant.configure("2") do |config|
       for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do
           adduser user $group || true
       done
-      sed -i "s/#autologin-user=/autologin-user=user/" /etc/lightdm/lightdm.conf
-      sed -i "s/#autologin-user-timeout=0/autologin-user-timeout=4/" /etc/lightdm/lightdm.conf
+      sed -i "s/#autologin-user=/autologin-user=user" /etc/lightdm/lightdm.conf
+      sed -i "s/#autologin-user-timeout=0/autologin-user-timeout=4" /etc/lightdm/lightdm.conf
       echo "user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/20-parrot-virtual
     SHELL
   end
@@ -88,6 +89,7 @@ Vagrant.configure("2") do |config|
       systemctl disable gsad || true
       systemctl disable redis-server || true
       systemctl disable xrdp || true
+      systemctl disable opensnitch || true
       if [ -x "$(which updatedb 2>/dev/null)" ]; then
           updatedb
       fi
@@ -97,8 +99,8 @@ Vagrant.configure("2") do |config|
       for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do
           adduser user $group || true
       done
-      sed -i "s/#autologin-user=/autologin-user=user/" /etc/lightdm/lightdm.conf
-      sed -i "s/#autologin-user-timeout=0/autologin-user-timeout=4/" /etc/lightdm/lightdm.conf
+      sed -i "s/#autologin-user=/autologin-user=user" /etc/lightdm/lightdm.conf
+      sed -i "s/#autologin-user-timeout=0/autologin-user-timeout=4" /etc/lightdm/lightdm.conf
       echo "user ALL=(ALL) NOPASSWD: ALL" > /etc/sudoers.d/20-parrot-virtual
     SHELL
   end
