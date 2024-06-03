@@ -58,11 +58,13 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean"
-	chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true"
+	chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
 	chroot $EDITION-$ARCH bash -c "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
 	chroot $EDITION-$ARCH bash -c "update-initramfs -u"
 	chroot $EDITION-$ARCH bash -c "useradd -m -s /bin/bash -p \"$(openssl passwd parrot)\" user"
 	echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > $EDITION-$ARCH/home/user/Desktop/password.txt
+	echo -e "# Host addresses\n127.0.0.1  localhost\n127.0.1.1  parrot\n::1        localhost ip6-localhost ip6-loopback\nff02::1    ip6-allnodes\nff02::2    ip6-allrouters\n# Others" > $EDITION-$ARCH/etc/hosts
+	echo -e "parrot" > $EDITION-$ARCH/etc/hostname
 	chroot $EDITION-$ARCH bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do adduser user $group || true; done'
 	chroot $EDITION-$ARCH bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
 	chroot $EDITION-$ARCH bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
@@ -78,7 +80,8 @@ function configure_security {
     chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-tools-full"
     chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
     chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean"
-    chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true"
+    chroot $EDITION-$ARCH bash -c "flatpak -y install flathub com.getpostman.Postman"
+    chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true;true; systemctl disable ssh || true"
     rm $EDITION-$ARCH/root/.bash_history
     _umount $EDITION-$ARCH
 }
@@ -120,7 +123,7 @@ w" | fdisk /dev/nbd0
     _mount $TEMP
     echo $(blkid | grep nbd0p1 | cut -d' ' -f2) /boot/efi vfat defaults 0 2 > $TEMP/etc/fstab
     echo $(blkid | grep nbd0p2 | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1 >> $TEMP/etc/fstab
-    echo $(blkid | grep nbd0p2 | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag,compress=zstd:5 0 2 >> $TEMP/etc/fstab
+    echo $(blkid | grep nbd0p2 | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2 >> $TEMP/etc/fstab
     chroot $TEMP bash -c "grub-install;grub-install --removable"
     chroot $TEMP bash -c "update-initramfs -u"
     chroot $TEMP bash -c "update-grub"
