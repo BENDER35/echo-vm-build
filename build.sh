@@ -73,7 +73,7 @@ function configure_home {
 function configure_security {
     ARCH=$1
     EDITION=$2
-    cp -r home-$ARCH $EDITION-$ARCH
+    cp -rp --reflink home-$ARCH $EDITION-$ARCH
     _mount $EDITION-$ARCH
     chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-tools-full"
     chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
@@ -121,7 +121,7 @@ w" | fdisk /dev/nbd0
     echo $(blkid | grep nbd0p1 | cut -d' ' -f2) /boot/efi vfat defaults 0 2 > $TEMP/etc/fstab
     echo $(blkid | grep nbd0p2 | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1 >> $TEMP/etc/fstab
     echo $(blkid | grep nbd0p2 | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag,compress=zstd:5 0 2 >> $TEMP/etc/fstab
-    chroot $TEMP bash -c "grub-install"
+    chroot $TEMP bash -c "grub-install;grub-install --removable"
     chroot $TEMP bash -c "update-initramfs -u"
     chroot $TEMP bash -c "update-grub"
     _umount $TEMP
@@ -134,12 +134,13 @@ w" | fdisk /dev/nbd0
 
 mkdir -p images
 for ARCH in amd64 arm64; do
-   	bootstrap $ARCH home $CODENAME
-   	configure_home $ARCH home $CODENAME
-   	image $ARCH home $VERSION
-   	mv Parrot-home* images/
+   	#bootstrap $ARCH home $CODENAME
+   	#configure_home $ARCH home $CODENAME
+   	#image $ARCH home $VERSION
+   	#mv Parrot-home* images/
    	configure_security $ARCH security $VERSION
    	image $ARCH security $VERSION
    	mv Parrot-security* images/
+   	for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
     rm -rf $EDITION-$ARCH
 done
