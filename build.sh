@@ -53,7 +53,7 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop"
 	chroot $EDITION-$ARCH bash -c "apt -y install virtualbox-guest-x11 parrot-meta-privacy || true"
-	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-"
+	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-privacy parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-"
 	chroot $EDITION-$ARCH bash -c "/usr/share/parrot-menu/update-launchers"
 	chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports"
@@ -61,7 +61,7 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
 	chroot $EDITION-$ARCH bash -c "flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo"
 	chroot $EDITION-$ARCH bash -c "update-initramfs -u"
-	chroot $EDITION-$ARCH bash -c "useradd -m -s /bin/bash -p \"$(openssl passwd parrot)\" user"
+	chroot $EDITION-$ARCH bash -c "useradd -m -s /bin/bash -p \"\$(openssl passwd parrot)\" user"
 	echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > $EDITION-$ARCH/home/user/Desktop/password.txt
 	echo -e "# Host addresses\n127.0.0.1  localhost\n127.0.1.1  parrot\n::1        localhost ip6-localhost ip6-loopback\nff02::1    ip6-allnodes\nff02::2    ip6-allrouters\n# Others" > $EDITION-$ARCH/etc/hosts
 	echo -e "parrot" > $EDITION-$ARCH/etc/hostname
