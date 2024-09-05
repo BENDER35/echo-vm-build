@@ -52,8 +52,8 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop"
-	chroot $EDITION-$ARCH bash -c "apt -y install virtualbox-guest-x11 parrot-meta-privacy || true"
-	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-privacy parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-"
+	chroot $EDITION-$ARCH bash -c "apt -y -t lory-backports install virtualbox-guest-x11 parrot-meta-privacy" || true
+	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-"
 	chroot $EDITION-$ARCH bash -c "/usr/share/parrot-menu/update-launchers"
 	chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
 	chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports"
@@ -137,13 +137,13 @@ w" | fdisk /dev/nbd0
 
 mkdir -p images
 for ARCH in amd64 arm64; do
-   	bootstrap $ARCH home $CODENAME
-   	configure_home $ARCH home $CODENAME
-   	image $ARCH home $VERSION
+   	#bootstrap $ARCH home $CODENAME
+   	#configure_home $ARCH home $CODENAME
+   	#image $ARCH home $VERSION
    	mv Parrot-home* images/
    	configure_security $ARCH security $VERSION
    	image $ARCH security $VERSION
-   	mv Parrot-security* images/
-   	for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
-    rm -rf $EDITION-$ARCH
+   	#mv Parrot-security* images/
+   	#for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
+    #rm -rf $EDITION-$ARCH
 done
