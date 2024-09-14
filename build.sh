@@ -1,19 +1,21 @@
 #!/bin/bash
 VERSION=$1
 CODENAME=lory
+set -e -o pipefail
 
 function _mount {
-    mount -t proc proc $1/proc/
-    mount -t sysfs sysfs $1/sys/
-    mount -t devtmpfs dev $1/dev/
+	mkdir -p $1/proc $1/sys $1/dev $1/run
+    mount --make-slave -t proc proc $1/proc/
+    mount --make-slave -t sysfs sysfs $1/sys/
+    mount --make-slave -t devtmpfs dev $1/dev/
     mkdir -p $1/dev/pts/
-    mount -t devpts devpts $1/dev/pts/
-    mount -t tmpfs tmpfs $1/run/
+    mount --make-slave -t devpts devpts $1/dev/pts/
+    mount --make-slave -t tmpfs tmpfs $1/run/
 }
 
 function _umount {
     umount -df $1/dev/pts || true
-    umount -df $1/dev
+    umount -dfR $1/dev
     umount -df $1/proc/sys/fs/binfmt_misc || true
     umount -df $1/proc/
     umount -df $1/sys/
@@ -33,11 +35,10 @@ function bootstrap {
 	echo "Customizing $EDITION-$ARCH"
 
 	_mount $EDITION-$ARCH
-    chroot $EDITION-$ARCH bash -c "apt update && apt -y install parrot-core"
+    chroot $EDITION-$ARCH bash -c "apt update && echo | apt -y install parrot-core"
     _umount $EDITION-$ARCH
 
     rm -rf $EDITION-$ARCH/var/cache/apt/* $EDITION-$ARCH/var/lib/apt/lists/*
-    find $EDITION-$ARCH -name "*__pycache__*" -exec rm -rf {} \;
 
 	echo "Done $EDITION-$ARCH"
 }
@@ -68,7 +69,8 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do adduser user $group || true; done'
 	chroot $EDITION-$ARCH bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
 	chroot $EDITION-$ARCH bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
-	rm $EDITION-$ARCH/root/.bash_history
+    find $ARCH-$EDITION -type d -delete -name __pycache__ || true
+    rm $EDITION-$ARCH/root/.bash_history || true
     _umount $EDITION-$ARCH	
 }
 
@@ -80,9 +82,10 @@ function configure_security {
     chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-tools-full"
     chroot $EDITION-$ARCH bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
     chroot $EDITION-$ARCH bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean"
-    chroot $EDITION-$ARCH bash -c "flatpak -y install flathub com.getpostman.Postman"
+    #chroot $EDITION-$ARCH bash -c "flatpak -y install flathub com.getpostman.Postman"
     chroot $EDITION-$ARCH bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true;true; systemctl disable ssh || true"
-    rm $EDITION-$ARCH/root/.bash_history
+    find $EDITION-$ARCH -type d -delete -name __pycache__ || true
+    rm $EDITION-$ARCH/root/.bash_history || true
     _umount $EDITION-$ARCH
 }
 
@@ -94,7 +97,9 @@ function image {
 	echo "Assembling virtual image"
 	qemu-img create -f qcow2 Parrot-$EDITION-${VERSION}_$ARCH.qcow2 64G
 	modprobe nbd max_part=4
+	sleep 2
 	qemu-nbd --connect /dev/nbd0 Parrot-$EDITION-${VERSION}_$ARCH.qcow2
+	sleep 2
 	echo -e "g
 n
 1
@@ -114,12 +119,14 @@ w" | fdisk /dev/nbd0
     btrfs subvol create $TEMP/@
     btrfs subvol create $TEMP/@home
     umount $TEMP
+    sleep 2
     mount -o subvol=@,autodefrag,compress=zstd:15 /dev/nbd0p2 $TEMP
     mkdir -p $TEMP/home
     mount -o subvol=@home,autodefrag,compress=zstd:15 /dev/nbd0p2 $TEMP/home
     mkdir -p $TEMP/boot/efi
     mount /dev/nbd0p1 $TEMP/boot/efi
-    rsync -Pah $EDITION-$ARCH/ $TEMP/
+    sleep 2
+    rsync -Pah --exclude=dev --exclude=proc --exclude=sys --exclude=run $EDITION-$ARCH/ $TEMP/
     _mount $TEMP
     echo $(blkid | grep nbd0p1 | cut -d' ' -f2) /boot/efi vfat defaults 0 2 > $TEMP/etc/fstab
     echo $(blkid | grep nbd0p2 | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1 >> $TEMP/etc/fstab
@@ -131,8 +138,10 @@ w" | fdisk /dev/nbd0
     umount $TEMP/boot/efi
     umount $TEMP/home
     umount $TEMP
+    sleep 2
     qemu-nbd --disconnect /dev/nbd0
-    vboxmanage clonehd Parrot-$EDITION-${VERSION}_$ARCH.qcow2 Parrot-$EDITION-${VERSION}_$ARCH.vmdk --format vmdk
+    sleep 2
+    vboxmanage clonehd Parrot-$EDITION-${VERSION}_$ARCH.qcow2 Parrot-$EDITION-${VERSION}_$ARCH.vmdk --format vmdk || true
 }
 
 mkdir -p images
@@ -140,9 +149,8 @@ for ARCH in amd64 arm64; do
     bootstrap $ARCH home $CODENAME
    	configure_home $ARCH home $CODENAME
    	image $ARCH home $VERSION
-   	mv Parrot-home* images/
    	configure_security $ARCH security $VERSION
    	image $ARCH security $VERSION
-   	mv Parrot-security* images/
-   	for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
 done
+mv Parrot-* images/
+for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
