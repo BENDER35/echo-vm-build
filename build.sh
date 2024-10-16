@@ -11,6 +11,9 @@ function _mount {
     mkdir -p $1/dev/pts/
     mount --make-slave -t devpts devpts $1/dev/pts/
     mount --make-slave -t tmpfs tmpfs $1/run/
+    mount --make-slave -t tmpfs tmpfs $1/tmp/
+    mount --make-slave -t tmpfs tmpfs $1/var/tmp/
+    sleep 2
 }
 
 function _umount {
@@ -20,6 +23,9 @@ function _umount {
     umount -df $1/proc/
     umount -df $1/sys/
     umount -df $1/run/
+    umount -df $1/tmp/
+    umount -df $1/var/tmp/
+    sleep 5
 }
 
 function bootstrap {
@@ -36,6 +42,7 @@ function bootstrap {
 
 	_mount $EDITION-$ARCH
     chroot $EDITION-$ARCH bash -c "apt update && echo | apt -y install parrot-core"
+    mkdir -p $EDITION-$ARCH/var/tmp $EDITION-$ARCH/tmp
     _umount $EDITION-$ARCH
 
     rm -rf $EDITION-$ARCH/var/cache/apt/* $EDITION-$ARCH/var/lib/apt/lists/*
@@ -69,7 +76,7 @@ function configure_home {
 	chroot $EDITION-$ARCH bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do adduser user $group || true; done'
 	chroot $EDITION-$ARCH bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
 	chroot $EDITION-$ARCH bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
-    find $ARCH-$EDITION -type d -delete -name __pycache__ || true
+    find $EDITION-$ARCH -type d -delete -name __pycache__ || true
     rm $EDITION-$ARCH/root/.bash_history || true
     _umount $EDITION-$ARCH	
 }
@@ -145,7 +152,7 @@ w" | fdisk /dev/nbd0
 }
 
 mkdir -p images
-for ARCH in amd64 arm64; do
+for ARCH in arm64; do
     bootstrap $ARCH home $CODENAME
    	configure_home $ARCH home $CODENAME
    	image $ARCH home $VERSION
@@ -153,4 +160,4 @@ for ARCH in amd64 arm64; do
    	image $ARCH security $VERSION
 done
 mv Parrot-* images/
-for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz; done
+for file in images/*.qcow2 images/*.vmdk; do xz -T0 -v --best --extreme $file $file.xz || true; done
