@@ -1,1 +1,4 @@
 .vagrant
+images/*
+home-*
+security-*
