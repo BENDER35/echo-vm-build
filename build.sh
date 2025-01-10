@@ -152,7 +152,7 @@ w" | fdisk /dev/nbd0
 }
 
 mkdir -p images
-for ARCH in arm64; do
+for ARCH in amd64 arm64; do
     bootstrap $ARCH home $CODENAME
    	configure_home $ARCH home $CODENAME
    	image $ARCH home $VERSION
