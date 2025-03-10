@@ -3,7 +3,7 @@ stages:
 
 build:
   stage: build
-  image: parrotsec/security:latest
+  image: parrotsec/core
   variables:
     DEBIAN_FRONTEND: noninteractive
     OUTPUT_DIR: tmp/images
