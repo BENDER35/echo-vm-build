@@ -504,7 +504,7 @@ function compress_images {
 function check_dependencies {
     log "INFO" "Checking dependencies..."
     
-    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-utils" "qemu-nbd" "xz")
+    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz")
     
     for CMD in "${REQUIRED_COMMANDS[@]}"; do
         check_command "$CMD"
