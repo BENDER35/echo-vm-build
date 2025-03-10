@@ -8,7 +8,9 @@ build:
     DEBIAN_FRONTEND: noninteractive
     OUTPUT_DIR: tmp/images
   before_script:
-    - apt-get update && apt-get install -y debootstrap rsync qemu-utils kmod virtualbox
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends debootstrap rsync qemu-utils qemu-system-x86 qemu-user-static qemu-nbd kmod virtualbox || true
+    - apt-get install -y --no-install-recommends btrfs-progs fdisk dosfstools xz-utils lsof fuser parted gpart || true
     - chmod +x build.sh
   script:
     - ./build.sh -v 6.3 -e home -a amd64 -f ova -s 32G -o $OUTPUT_DIR
