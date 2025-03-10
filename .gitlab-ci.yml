@@ -1,0 +1,18 @@
+stages:
+  - build
+
+build:
+  stage: build
+  image: parrotsec/core:latest
+  variables:
+    DEBIAN_FRONTEND: noninteractive
+    OUTPUT_DIR: tmp/images
+  before_script:
+    - apt-get update && apt-get install -y debootstrap chroot rsync qemu-utils qemu-nbd xz-utils kmod virtualbox
+    - chmod +x build.sh
+  script:
+    - ./build.sh -v 6.3 -e home -a amd64 -f ova -s 32G -o $OUTPUT_DIR
+  artifacts:
+    paths:
+      - tmp/images
+    expire_in: 1 day
