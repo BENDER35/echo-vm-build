@@ -8,11 +8,10 @@ build:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system || true
     - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools || true
-    - modprobe nbd max_part=8 || true
   
   script:
     - chmod +x build.sh
-    - sudo ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
+    - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
   
   artifacts:
     paths:
