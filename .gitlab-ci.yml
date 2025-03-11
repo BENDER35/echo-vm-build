@@ -8,6 +8,9 @@ build:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system || true
     - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools || true
+    - apt-get install linux-headers-$(uname -r) build-essential || true
+    - grep CONFIG_BLK_DEV_NBD /boot/config-$(uname -r) || true
+    - lsmod | grep nbd || true
     - modprobe nbd || true
   
   script:
