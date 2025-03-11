@@ -5,11 +5,10 @@ build:
   stage: build
   image: parrotsec/core
   before_script:
-    - sudo apt-get update
-    - sudo apt-get install -y debootstrap rsync qemu-utils qemu-system 
-    - sudo apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools
-    - sudo apt-get install -y grub-efi-amd64
-    - sudo modprobe nbd max_part=8
+    - apt-get update
+    - apt-get install -y debootstrap rsync qemu-utils qemu-system || true
+    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools || true
+    - modprobe nbd max_part=8 || true
   
   script:
     - chmod +x build.sh
