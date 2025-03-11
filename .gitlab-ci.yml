@@ -3,18 +3,21 @@ stages:
 
 build:
   stage: build
-  image: parrotsec/core
-  variables:
-    DEBIAN_FRONTEND: noninteractive
-    OUTPUT_DIR: tmp/images
+  tags:
+    - shell
+  
   before_script:
-    - apt-get update -qq
-    - apt-get install -y debootstrap rsync qemu-utils qemu-system-x86 qemu-user-static qemu-nbd kmod virtualbox || true
-    - apt-get install -y btrfs-progs fdisk dosfstools xz-utils lsof fuser parted gpart || true
-    - chmod +x build.sh
+    - sudo apt-get update
+    - sudo apt-get install -y debootstrap rsync qemu-utils qemu-system 
+    - sudo apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools
+    - sudo apt-get install -y grub-efi-amd64
+    - sudo modprobe nbd max_part=8
+  
   script:
-    - ./build.sh -v 6.3 -e home -a amd64 -f ova -s 32G -o $OUTPUT_DIR
+    - chmod +x build.sh
+    - sudo ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
+  
   artifacts:
     paths:
-      - tmp/images
-    expire_in: 1 day
+      - images/Parrot-home-*.qcow2.xz
+    expire_in: 1 week
