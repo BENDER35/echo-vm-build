@@ -630,10 +630,6 @@ EOF
             tar -czf "$OUTPUT_FILE.utm.tar.gz" -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" || \
                 error_exit "Unable to create UTM archive"
                 
-            # Move the .utm directory to .utm.utm for consistency with other formats
-            mv "$UTM_DIR" "$OUTPUT_FILE.utm" || \
-                error_exit "Unable to rename UTM directory"
-                
             log "SUCCESS" "UTM package created successfully: $OUTPUT_FILE.utm.tar.gz"
             ;;
             
