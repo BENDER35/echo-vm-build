@@ -15,7 +15,7 @@ VERSION="6.3"
 CODENAME="lory"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")
-IMAGE_FORMATS=("qcow2" "vmdk" "vdi" "ova") # List of supported image formats
+IMAGE_FORMATS=("qcow2" "vmdk" "vdi" "ova" "utm") # List of supported image formats
 DEFAULT_IMAGE_FORMATS=("qcow2")
 DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 32G, 64G, 128G, etc...)
 COMPRESS=true
@@ -36,13 +36,14 @@ function show_usage {
     echo "                            Possible values: amd64, arm64"
     echo "  -f, --formats FORMATS     Specify the image formats to create (default: ${DEFAULT_IMAGE_FORMATS[*]})"
     echo "                            Possible values: ${IMAGE_FORMATS[*]}"
+    echo "                            Note: 'utm' format is specifically for UTM on macOS"
     echo "  -s, --size SIZE           Specify the image size (default: $DEFAULT_IMAGE_SIZE)"
     echo "  -o, --output DIR          Specify the output directory (default: $OUTPUT_DIR)"
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 6.0 --editions home --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 6.0 -e security -a arm64 -f ova -s 32G"
+    echo "  $0 --version 6.3 --editions home --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G"
     echo ""
     exit 0  # Exit after showing usage; this is standard behavior for a help message
 }
@@ -475,6 +476,167 @@ function create_image {
             log "SUCCESS" "OVA image created successfully: $OUTPUT_FILE.ova"
             ;;
             
+        "utm")
+            if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
+                log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
+                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
+            fi
+            
+            log "INFO" "Creating UTM package..."
+            
+            UTM_DIR="$OUTPUT_FILE.utm"
+            mkdir -p "$UTM_DIR"
+            
+            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/disk0.qcow2" || \
+                error_exit "Unable to copy qcow2 image to UTM package"
+                
+            # Create config.plist file for UTM
+            log "INFO" "Creating UTM configuration..."
+            
+            VM_UUID=$(uuidgen)
+            
+            CPU_COUNT=2
+            MEMORY_SIZE=2048
+            
+            if [ "$EDITION" = "security" ]; then
+                # Increase resources for security edition
+                CPU_COUNT=4
+                MEMORY_SIZE=4096
+            fi
+            
+            cat > "$UTM_DIR/config.plist" << EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Identifier</key>
+	<string>$VM_UUID</string>
+	<key>Name</key>
+	<string>Parrot OS $EDITION $VERSION ($ARCH)</string>
+	<key>SystemTarget</key>
+	<string>$([ "$ARCH" = "arm64" ] && echo "aarch64" || echo "x86_64")</string>
+	<key>UTMVersion</key>
+	<string>4.0.0</string>
+	<key>VMType</key>
+	<string>QEMU</string>
+	<key>Debug</key>
+	<dict>
+		<key>DebugConsole</key>
+		<false/>
+	</dict>
+	<key>Display</key>
+	<dict>
+		<key>ConsoleFont</key>
+		<string>Menlo</string>
+		<key>ConsoleSize</key>
+		<integer>15</integer>
+		<key>DisplayFitScreen</key>
+		<true/>
+		<key>DisplayUpscaler</key>
+		<string>linear</string>
+		<key>DisplayDownscaler</key>
+		<string>linear</string>
+		<key>GuestScale</key>
+		<real>1</real>
+		<key>TargetHeight</key>
+		<integer>0</integer>
+		<key>TargetWidth</key>
+		<integer>0</integer>
+		<key>FixedResolution</key>
+		<false/>
+		<key>Retina</key>
+		<true/>
+	</dict>
+	<key>Drives</key>
+	<array>
+		<dict>
+			<key>ImageName</key>
+			<string>disk0.qcow2</string>
+			<key>ImageType</key>
+			<string>qcow2</string>
+			<key>Interface</key>
+			<string>virtio</string>
+		</dict>
+	</array>
+	<key>Input</key>
+	<dict>
+		<key>PointerDevice</key>
+		<string>usb-tablet</string>
+		<key>KeyboardType</key>
+		<string>usb</string>
+	</dict>
+	<key>Network</key>
+	<dict>
+		<key>Mode</key>
+		<string>shared</string>
+		<key>Interface</key>
+		<string>virtio-net</string>
+		<key>BridgeInterface</key>
+		<string>en0</string>
+		<key>Isolate</key>
+		<false/>
+	</dict>
+	<key>Sharing</key>
+	<dict>
+		<key>DirectoryShares</key>
+		<array/>
+		<key>ClipboardSharing</key>
+		<true/>
+	</dict>
+	<key>Sound</key>
+	<dict>
+		<key>Enabled</key>
+		<true/>
+		<key>Card</key>
+		<string>ac97</string>
+	</dict>
+	<key>System</key>
+	<dict>
+		<key>Architecture</key>
+		<string>$([ "$ARCH" = "arm64" ] && echo "aarch64" || echo "x86_64")</string>
+		<key>BootDevice</key>
+		<string>disk0</string>
+		<key>CPU</key>
+		<dict>
+			<key>Cores</key>
+			<integer>$CPU_COUNT</integer>
+		</dict>
+		<key>Memory</key>
+		<dict>
+			<key>Size</key>
+			<integer>$MEMORY_SIZE</integer>
+		</dict>
+		<key>RNG</key>
+		<true/>
+		<key>UEFI</key>
+		<true/>
+		<key>UEFIBoot</key>
+		<true/>
+		<key>Hypervisor</key>
+		<true/>
+		<key>ForceMulticore</key>
+		<true/>
+		<key>AddUniqueID</key>
+		<true/>
+	</dict>
+</dict>
+</plist>
+EOF
+            
+            log "INFO" "Creating UTM icon..."
+            mkdir -p "$UTM_DIR/Images"
+            
+            log "INFO" "Creating UTM archive..."
+            tar -czf "$OUTPUT_FILE.utm.tar.gz" -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" || \
+                error_exit "Unable to create UTM archive"
+                
+            # Move the .utm directory to .utm.utm for consistency with other formats
+            mv "$UTM_DIR" "$OUTPUT_FILE.utm" || \
+                error_exit "Unable to rename UTM directory"
+                
+            log "SUCCESS" "UTM package created successfully: $OUTPUT_FILE.utm.tar.gz"
+            ;;
+            
         *)
             error_exit "Unsupported image format: $FORMAT"
             ;;
@@ -492,6 +654,11 @@ function compress_images {
     
     if [ "$COMPRESS" = true ]; then
         for FORMAT in "${IMAGE_FORMATS[@]}"; do
+            # Skip compression for utm as we already created a tar.gz archive
+            if [ "$FORMAT" = "utm" ]; then
+                continue
+            fi
+            
             if [ -f "$OUTPUT_FILE.$FORMAT" ]; then
                 log "INFO" "Compressing the $FORMAT image..."
                 xz -T0 -v "$OUTPUT_FILE.$FORMAT" || log "WARNING" "Error compressing $OUTPUT_FILE.$FORMAT"
@@ -504,7 +671,7 @@ function compress_images {
 function check_dependencies {
     log "INFO" "Checking dependencies..."
     
-    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz")
+    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz" "uuidgen")
     
     for CMD in "${REQUIRED_COMMANDS[@]}"; do
         check_command "$CMD"
