@@ -8,7 +8,7 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 BLUE='\033[0;34m'
 YELLOW='\033[0;33m'
-NC='\033[0m' # No Color: resets to the terminal's default color
+NC='\033[0m'
 
 # Default configuration parameters:
 VERSION="6.3"
@@ -21,7 +21,6 @@ DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 3
 COMPRESS=true
 OUTPUT_DIR="images" # Default directory where the created images will be stored
 
-# This helps users understand how to properly use the script and what each option does
 function show_usage {
     echo -e "${BLUE}Parrot VM Builder${NC}"
     echo "Usage: $0 [OPTIONS]"
@@ -45,7 +44,7 @@ function show_usage {
     echo "  $0 --version 6.3 --editions home --archs amd64 --formats qcow2,vmdk"
     echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G"
     echo ""
-    exit 0  # Exit after showing usage; this is standard behavior for a help message
+    exit 0
 }
 
 
@@ -168,22 +167,18 @@ function configure_home {
     
     _mount "$TARGET_DIR"
     
-    # Install X11 packages to support the graphical interface
     log "INFO" "Installing X11 packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
         log "WARNING" "Error during the installation of X11 packages"
     
-    # Install the kernel and GRUB bootloader
     log "INFO" "Installing the kernel and GRUB..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH grub-efi-$ARCH" || \
         log "WARNING" "Error during the kernel installation"
     
-    # Install essential system packages, including locales, boot themes...
     log "INFO" "Installing system packages..."
     chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged" || \
         log "WARNING" "Error during the installation of system packages"
     
-    # Install additional system utilities
     log "INFO" "Installing system utilities..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify" || \
         log "WARNING" "Error during the installation of system utilities"
@@ -193,12 +188,10 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
         log "WARNING" "Error during the installation of virtualization drivers"
     
-    # Install packages from backports to get newer or additional features
     log "INFO" "Installing packages from backports..."
     chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install virtualbox-guest-x11 parrot-meta-privacy" || \
         log "WARNING" "Error during the installation of backports packages (non-critical)"
     
-    # Install the DE along with development tools
     log "INFO" "Installing desktop environment and development tools..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils firefox-esr chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-" || \
         log "WARNING" "Error during the installation of the desktop environment"
@@ -208,7 +201,6 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "/usr/share/parrot-menu/update-launchers" || \
         log "WARNING" "Error updating menu launchers"
     
-    # Configure the login greeter for the display manager
     log "INFO" "Configuring lightdm..."
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
     
@@ -235,10 +227,8 @@ function configure_home {
     
     echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > "$TARGET_DIR/home/user/Desktop/password.txt"
     
-    # Configure the /etc/hosts file with basic host entries
     echo -e "# Host addresses\n127.0.0.1  localhost\n127.0.1.1  parrot\n::1        localhost ip6-localhost ip6-loopback\nff02::1    ip6-allnodes\nff02::2    ip6-allrouters\n# Others" > "$TARGET_DIR/etc/hosts"
     
-    # Set the system hostname
     echo -e "parrot" > "$TARGET_DIR/etc/hostname"
     
     # Add the user to various system groups for necessary permissions
@@ -264,7 +254,7 @@ function configure_home {
 function configure_security {
     local ARCH=$1
     local EDITION=$2
-    local HOME_DIR="home-$ARCH" # Directory name for the Home Edition for the given architecture
+    local HOME_DIR="home-$ARCH"
     local TARGET_DIR="${EDITION}-${ARCH}"
     
     log "INFO" "Configuring Security Edition for $ARCH"
@@ -281,7 +271,6 @@ function configure_security {
     
     _mount "$TARGET_DIR"
     
-    # Install security tools specific to the Security Edition
     log "INFO" "Installing security tools..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-tools-full" || \
         log "WARNING" "Error during the installation of security tools"
@@ -477,6 +466,7 @@ function create_image {
             ;;
             
         "utm")
+
             if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
                 log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
                 create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
@@ -487,21 +477,26 @@ function create_image {
             UTM_DIR="$OUTPUT_FILE.utm"
             mkdir -p "$UTM_DIR"
             
-            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/disk0.qcow2" || \
+            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Parrot-$EDITION-$VERSION"_"$ARCH.qcow2" || \
                 error_exit "Unable to copy qcow2 image to UTM package"
                 
-            # Create config.plist file for UTM
             log "INFO" "Creating UTM configuration..."
             
             VM_UUID=$(uuidgen)
+            DISK_UUID=$(uuidgen)
             
-            CPU_COUNT=2
-            MEMORY_SIZE=2048
+            CPU_COUNT=4
+            MEMORY_SIZE=4096
             
             if [ "$EDITION" = "security" ]; then
-                # Increase resources for security edition
+                CPU_COUNT=8
+                MEMORY_SIZE=8192
+            elif [ "$EDITION" = "home" ]; then
                 CPU_COUNT=4
                 MEMORY_SIZE=4096
+            else
+                CPU_COUNT=2
+                MEMORY_SIZE=2048
             fi
             
             cat > "$UTM_DIR/config.plist" << EOF
@@ -509,123 +504,143 @@ function create_image {
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>Identifier</key>
-	<string>$VM_UUID</string>
-	<key>Name</key>
-	<string>Parrot OS $EDITION $VERSION ($ARCH)</string>
-	<key>SystemTarget</key>
-	<string>$([ "$ARCH" = "arm64" ] && echo "aarch64" || echo "x86_64")</string>
-	<key>UTMVersion</key>
-	<string>4.0.0</string>
-	<key>VMType</key>
+	<key>Backend</key>
 	<string>QEMU</string>
-	<key>Debug</key>
-	<dict>
-		<key>DebugConsole</key>
-		<false/>
-	</dict>
+	<key>ConfigurationVersion</key>
+	<integer>4</integer>
 	<key>Display</key>
-	<dict>
-		<key>ConsoleFont</key>
-		<string>Menlo</string>
-		<key>ConsoleSize</key>
-		<integer>15</integer>
-		<key>DisplayFitScreen</key>
-		<true/>
-		<key>DisplayUpscaler</key>
-		<string>linear</string>
-		<key>DisplayDownscaler</key>
-		<string>linear</string>
-		<key>GuestScale</key>
-		<real>1</real>
-		<key>TargetHeight</key>
-		<integer>0</integer>
-		<key>TargetWidth</key>
-		<integer>0</integer>
-		<key>FixedResolution</key>
-		<false/>
-		<key>Retina</key>
-		<true/>
-	</dict>
-	<key>Drives</key>
 	<array>
 		<dict>
-			<key>ImageName</key>
-			<string>disk0.qcow2</string>
-			<key>ImageType</key>
-			<string>qcow2</string>
-			<key>Interface</key>
-			<string>virtio</string>
+			<key>DownscalingFilter</key>
+			<string>Linear</string>
+			<key>DynamicResolution</key>
+			<true/>
+			<key>Hardware</key>
+			<string>virtio-ramfb-gl</string>
+			<key>NativeResolution</key>
+			<false/>
+			<key>UpscalingFilter</key>
+			<string>Nearest</string>
 		</dict>
 	</array>
+	<key>Drive</key>
+	<array>
+		<dict>
+			<key>Identifier</key>
+			<string>$DISK_UUID</string>
+			<key>ImageName</key>
+			<string>Parrot-$EDITION-$VERSION_$ARCH.qcow2</string>
+			<key>ImageType</key>
+			<string>Disk</string>
+			<key>Interface</key>
+			<string>VirtIO</string>
+			<key>InterfaceVersion</key>
+			<integer>1</integer>
+			<key>ReadOnly</key>
+			<false/>
+		</dict>
+	</array>
+	<key>Information</key>
+	<dict>
+		<key>Icon</key>
+		<string>linux</string>
+		<key>IconCustom</key>
+		<false/>
+		<key>Name</key>
+		<string>Parrot OS $EDITION $VERSION ($ARCH)</string>
+		<key>UUID</key>
+		<string>$VM_UUID</string>
+	</dict>
 	<key>Input</key>
 	<dict>
-		<key>PointerDevice</key>
-		<string>usb-tablet</string>
-		<key>KeyboardType</key>
-		<string>usb</string>
-	</dict>
-	<key>Network</key>
-	<dict>
-		<key>Mode</key>
-		<string>shared</string>
-		<key>Interface</key>
-		<string>virtio-net</string>
-		<key>BridgeInterface</key>
-		<string>en0</string>
-		<key>Isolate</key>
+		<key>MaximumUsbShare</key>
+		<integer>3</integer>
+		<key>UsbBusSupport</key>
+		<string>3.0</string>
+		<key>UsbSharing</key>
 		<false/>
 	</dict>
+	<key>Network</key>
+	<array>
+		<dict>
+			<key>Hardware</key>
+			<string>virtio-net-pci</string>
+			<key>IsolateFromHost</key>
+			<false/>
+			<key>MacAddress</key>
+			<string>82:8C:68:62:AF:2E</string>
+			<key>Mode</key>
+			<string>Shared</string>
+			<key>PortForward</key>
+			<array/>
+		</dict>
+	</array>
+	<key>QEMU</key>
+	<dict>
+		<key>AdditionalArguments</key>
+		<array/>
+		<key>BalloonDevice</key>
+		<true/>
+		<key>DebugLog</key>
+		<false/>
+		<key>Hypervisor</key>
+		<true/>
+		<key>PS2Controller</key>
+		<false/>
+		<key>RNGDevice</key>
+		<true/>
+		<key>RTCLocalTime</key>
+		<false/>
+		<key>TPMDevice</key>
+		<false/>
+		<key>TSO</key>
+		<false/>
+		<key>UEFIBoot</key>
+		<true/>
+	</dict>
+	<key>Serial</key>
+	<array/>
 	<key>Sharing</key>
 	<dict>
-		<key>DirectoryShares</key>
-		<array/>
 		<key>ClipboardSharing</key>
 		<true/>
+		<key>DirectoryShareMode</key>
+		<string>VirtFS</string>
+		<key>DirectoryShareReadOnly</key>
+		<false/>
 	</dict>
 	<key>Sound</key>
-	<dict>
-		<key>Enabled</key>
-		<true/>
-		<key>Card</key>
-		<string>ac97</string>
-	</dict>
+	<array>
+		<dict>
+			<key>Hardware</key>
+			<string>intel-hda</string>
+		</dict>
+	</array>
 	<key>System</key>
 	<dict>
 		<key>Architecture</key>
-		<string>$([ "$ARCH" = "arm64" ] && echo "aarch64" || echo "x86_64")</string>
-		<key>BootDevice</key>
-		<string>disk0</string>
+		<string>aarch64</string>
 		<key>CPU</key>
-		<dict>
-			<key>Cores</key>
-			<integer>$CPU_COUNT</integer>
-		</dict>
-		<key>Memory</key>
-		<dict>
-			<key>Size</key>
-			<integer>$MEMORY_SIZE</integer>
-		</dict>
-		<key>RNG</key>
-		<true/>
-		<key>UEFI</key>
-		<true/>
-		<key>UEFIBoot</key>
-		<true/>
-		<key>Hypervisor</key>
-		<true/>
+		<string>default</string>
+		<key>CPUCount</key>
+		<integer>$CPU_COUNT</integer>
+		<key>CPUFlagsAdd</key>
+		<array/>
+		<key>CPUFlagsRemove</key>
+		<array/>
 		<key>ForceMulticore</key>
 		<true/>
-		<key>AddUniqueID</key>
-		<true/>
+		<key>JITCacheSize</key>
+		<integer>0</integer>
+		<key>MemorySize</key>
+		<integer>$MEMORY_SIZE</integer>
+		<key>Target</key>
+		<string>virt</string>
 	</dict>
 </dict>
 </plist>
 EOF
-            
-            log "INFO" "Creating UTM icon..."
-            mkdir -p "$UTM_DIR/Images"
-            
+                        
             log "INFO" "Creating UTM archive..."
             tar -czf "$OUTPUT_FILE.utm.tar.gz" -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" || \
                 error_exit "Unable to create UTM archive"
