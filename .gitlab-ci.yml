@@ -1,23 +1,61 @@
 stages:
   - build
 
-build:
+variables:
+  DEBIAN_FRONTEND: "noninteractive"
+  DEBCONF_NONINTERACTIVE_SEEN: "true"
+
+# The "extends" option allows configurations to be inherited from other jobs.
+# ".build-image" acts as a template, containing all common configurations 
+# while specific jobs retain only their unique configurations such as scripts and artifact paths.
+.build-image:
   stage: build
   image: parrotsec/core
   before_script:
     - apt-get update
-    - apt-get install -y debootstrap rsync qemu-utils qemu-system || true
-    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools || true
-    - apt-get install linux-headers-$(uname -r) build-essential || true
+    - apt-get install -y debootstrap rsync qemu-utils qemu-system
+    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools
+    - apt-get install -y linux-headers-$(uname -r) build-essential uuid-runtime
     - grep CONFIG_BLK_DEV_NBD /boot/config-$(uname -r) || true
     - lsmod | grep nbd || true
     - modprobe nbd || true
-  
+    - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
+    - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
+  artifacts:
+    expire_in: 1 week
+
+build-home-amd64:
+  extends: .build-image
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
-  
   artifacts:
     paths:
-      - images/Parrot-home-*.qcow2.xz
-    expire_in: 1 week
+      - images/Parrot-home-*-amd64.qcow2.xz
+
+build-home-arm64:
+  extends: .build-image
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
+  artifacts:
+    paths:
+      - images/Parrot-home-*-arm64.qcow2.xz
+
+build-security-amd64:
+  extends: .build-image
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs amd64 --formats qcow2 --size 32G
+  artifacts:
+    paths:
+      - images/Parrot-security-*-amd64.qcow2.xz
+
+build-security-arm64:
+  extends: .build-image
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
+  artifacts:
+    paths:
+      - images/Parrot-security-*-arm64.qcow2.xz
