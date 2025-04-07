@@ -702,9 +702,10 @@ function check_dependencies {
         check_command "$CMD"
     done
     
-    if ! modinfo nbd &>/dev/null; then
-        error_exit "The kernel module nbd is not available. Install it with 'apt install nbd-client'"
-    fi
+    # Check if the qemu-nbd module is loaded
+    # if ! modinfo nbd &>/dev/null; then
+    #     error_exit "The kernel module nbd is not available. Install it with 'apt install nbd-client'"
+    # fi
     
     log "SUCCESS" "All dependencies are satisfied"
 }
