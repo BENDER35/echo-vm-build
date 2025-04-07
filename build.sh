@@ -482,11 +482,14 @@ function create_image {
             cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-$EDITION-arm64.qcow2" || \
                 error_exit "Unable to copy qcow2 image to UTM package"
                 
-            cp /usr/share/OVMF/OVMF_VARS.fd "$UTM_DIR/Data/efi_vars.fd" || \
-                error_exit "Unable to copy EFI vars file"
+            # This creates an empty 64MB EFI vars file to use as NVRAM for QEMU.
+            # QEMU requires a file of at least _64MB_ to handle UEFI variables correctly.
+            dd if=/dev/zero of="$UTM_DIR/Data/efi_vars.fd" bs=1M count=64 || \
+                error_exit "Unable to create EFI vars file"
+
+            chmod 644 "$UTM_DIR/Data/efi_vars.fd"
 
             log "INFO" "Creating UTM configuration..."
-            
             VM_UUID=$(uuidgen)
             DISK_UUID=$(uuidgen)
 
@@ -557,7 +560,7 @@ function create_image {
 		<key>IconCustom</key>
 		<false/>
 		<key>Name</key>
-		<string>Parrot OS $EDITION $VERSION ($ARCH)</string>
+		<string>ParrotOS $VERSION $EDITION Edition</string>
 		<key>UUID</key>
 		<string>$VM_UUID</string>
 	</dict>
