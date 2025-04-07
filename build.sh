@@ -476,14 +476,24 @@ function create_image {
             
             UTM_DIR="$OUTPUT_FILE.utm"
             mkdir -p "$UTM_DIR"
+
+            mkdir -p "$UTM_DIR/Data"
             
-            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Parrot-$EDITION-$VERSION"_"$ARCH.qcow2" || \
+            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-$EDITION-arm64.qcow2" || \
                 error_exit "Unable to copy qcow2 image to UTM package"
                 
+            cp /usr/share/OVMF_VARS.fd "$UTM_DIR/Data/efi_vars.fd" || \
+                error_exit "Unable to copy EFI vars file"
+
             log "INFO" "Creating UTM configuration..."
             
             VM_UUID=$(uuidgen)
             DISK_UUID=$(uuidgen)
+
+            generate_mac_address() {
+                printf '52:54:00:%02X:%02X:%02X\n' $((RANDOM % 256)) $((RANDOM % 256)) $((RANDOM % 256))
+            }
+            MAC_ADDRESS=$(generate_mac_address)
             
             CPU_COUNT=4
             MEMORY_SIZE=4096
@@ -568,7 +578,7 @@ function create_image {
 			<key>IsolateFromHost</key>
 			<false/>
 			<key>MacAddress</key>
-			<string>82:8C:68:62:AF:2E</string>
+			<string>$MAC_ADDRESS</string>
 			<key>Mode</key>
 			<string>Shared</string>
 			<key>PortForward</key>
@@ -672,7 +682,7 @@ function compress_images {
             
             if [ -f "$OUTPUT_FILE.$FORMAT" ]; then
                 log "INFO" "Compressing the $FORMAT image..."
-                xz -T0 -v "$OUTPUT_FILE.$FORMAT" || log "WARNING" "Error compressing $OUTPUT_FILE.$FORMAT"
+                xz -T0 -v "$OUTPUT_FILE.$FORMAT"
                 log "SUCCESS" "Image successfully compressed: $OUTPUT_FILE.$FORMAT.xz"
             fi
         done
