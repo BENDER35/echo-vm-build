@@ -11,6 +11,8 @@ variables:
 .build-image:
   stage: build
   image: parrotsec/core
+  tags:
+  - docker-privileged-1
   before_script:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system
@@ -40,21 +42,3 @@ build-home-arm64:
   artifacts:
     paths:
       - images/Parrot-home-*-arm64.qcow2.xz
-
-build-security-amd64:
-  extends: .build-image
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs amd64 --formats qcow2 --size 32G
-  artifacts:
-    paths:
-      - images/Parrot-security-*-amd64.qcow2.xz
-
-build-security-arm64:
-  extends: .build-image
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
-  artifacts:
-    paths:
-      - images/Parrot-security-*-arm64.qcow2.xz
