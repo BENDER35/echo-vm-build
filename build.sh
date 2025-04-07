@@ -482,7 +482,7 @@ function create_image {
             cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-$EDITION-arm64.qcow2" || \
                 error_exit "Unable to copy qcow2 image to UTM package"
                 
-            cp /usr/share/OVMF_VARS.fd "$UTM_DIR/Data/efi_vars.fd" || \
+            cp /usr/share/OVMF/OVMF_VARS.fd "$UTM_DIR/Data/efi_vars.fd" || \
                 error_exit "Unable to copy EFI vars file"
 
             log "INFO" "Creating UTM configuration..."
@@ -693,7 +693,7 @@ function check_dependencies {
     log "INFO" "Checking dependencies..."
     
     # TODO: we need a check for uuid-runtime package
-    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz")
+    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz" "ovmf")
     
     for CMD in "${REQUIRED_COMMANDS[@]}"; do
         check_command "$CMD"
