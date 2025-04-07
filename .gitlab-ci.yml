@@ -12,7 +12,7 @@ variables:
   stage: build
   image: parrotsec/core
   tags:
-  - docker-privileged-1
+  - docker-privileged
   before_script:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system
