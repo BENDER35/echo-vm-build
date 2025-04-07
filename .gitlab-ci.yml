@@ -14,8 +14,7 @@ variables:
   before_script:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system
-    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools
-    - apt-get install -y linux-headers-$(uname -r) build-essential uuid-runtime
+    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools uuid-runtime
     - grep CONFIG_BLK_DEV_NBD /boot/config-$(uname -r) || true
     - lsmod | grep nbd || true
     - modprobe nbd || true
