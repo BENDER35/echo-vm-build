@@ -531,9 +531,9 @@ function create_image {
 			<key>Hardware</key>
 			<string>virtio-ramfb-gl</string>
 			<key>NativeResolution</key>
-			<false/>
+			<true/>
 			<key>UpscalingFilter</key>
-			<string>Nearest</string>
+			<string>Linear</string>
 		</dict>
 	</array>
 	<key>Drive</key>
