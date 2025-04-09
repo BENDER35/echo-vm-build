@@ -105,7 +105,9 @@ function _umount {
     umount -l "$1/dev" 2>/dev/null || true
     umount -l "$1/proc/sys/fs/binfmt_misc" 2>/dev/null || true
     umount -l "$1/proc" 2>/dev/null || true
-    umount -l "$1/sys" 2>/dev/null || true
+    # This approach is necessary because kernel modules create hidden mount points in /sys
+    # that prevent simple unmounting and block access to modules like nbd
+    umount -dfR "$1/sys" 2>/dev/null || true
     umount -l "$1/run" 2>/dev/null || true
     umount -l "$1/tmp" 2>/dev/null || true
     umount -l "$1/var/tmp" 2>/dev/null || true
