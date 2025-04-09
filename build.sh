@@ -326,11 +326,11 @@ function create_image {
                 error_exit "Unable to create qcow2 image"
             
             # Load the NBD module if not already loaded
-            if ! lsmod | grep -q nbd; then
-                log "INFO" "Loading NBD module..."
-                modprobe nbd max_part=8 || error_exit "Unable to load NBD module"
-                sleep 2
-            fi
+            #if ! lsmod | grep -q nbd; then
+            #    log "INFO" "Loading NBD module..."
+            #    modprobe nbd max_part=8 || error_exit "Unable to load NBD module"
+            #    sleep 2
+            #fi
             
             # Disconnect any existing attachment and then attach the new qcow2 image to /dev/nbd0
             log "INFO" "Attaching image to /dev/nbd0..."
