@@ -15,11 +15,8 @@ variables:
   - docker-privileged
   before_script:
     - apt-get update
-    - apt-get install -y debootstrap rsync qemu-utils qemu-system
-    - apt-get install -y xz-utils nbd-client fdisk btrfs-progs dosfstools uuid-runtime
-    - grep CONFIG_BLK_DEV_NBD /boot/config-$(uname -r) || true
-    - lsmod | grep nbd || true
-    - modprobe nbd || true
+    - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
+    - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
     - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
   artifacts:
@@ -34,11 +31,3 @@ build-home-amd64:
     paths:
       - images/Parrot-home-*-amd64.qcow2.xz
 
-build-home-arm64:
-  extends: .build-image
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
-  artifacts:
-    paths:
-      - images/Parrot-home-*-arm64.qcow2.xz

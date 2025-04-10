@@ -191,7 +191,7 @@ function configure_home {
         log "WARNING" "Error during the installation of virtualization drivers"
     
     log "INFO" "Installing packages from backports..."
-    chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install virtualbox-guest-x11 parrot-meta-privacy" || \
+    chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install parrot-meta-privacy" || \
         log "WARNING" "Error during the installation of backports packages (non-critical)"
     
     log "INFO" "Installing desktop environment and development tools..."
@@ -324,80 +324,89 @@ function create_image {
             log "INFO" "Creating QEMU qcow2 image..."
             qemu-img create -f qcow2 "$OUTPUT_FILE.qcow2" "$SIZE" || \
                 error_exit "Unable to create qcow2 image"
-            
-            # Load the NBD module if not already loaded
-            #if ! lsmod | grep -q nbd; then
-            #    log "INFO" "Loading NBD module..."
-            #    modprobe nbd max_part=8 || error_exit "Unable to load NBD module"
-            #    sleep 2
-            #fi
-            
-            # Disconnect any existing attachment and then attach the new qcow2 image to /dev/nbd0
-            log "INFO" "Attaching image to /dev/nbd0..."
-            qemu-nbd --disconnect /dev/nbd0 >/dev/null 2>&1 || true
+
+            log "INFO" "Converting qcow2 image to raw format..."
+            qemu-img convert -O raw "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.raw" || \
+                error_exit "Conversion to raw failed"
+
+            log "INFO" "Attaching raw image to loop device..."
+            LOOPDEV=$(losetup --show --find --partscan "$OUTPUT_FILE.raw") || \
+                error_exit "Unable to attach raw image"
             sleep 1
-            qemu-nbd --connect /dev/nbd0 "$OUTPUT_FILE.qcow2" || \
-                error_exit "Unable to attach the image to /dev/nbd0"
-            sleep 2
-            
-            # First partition of +512M for EFI, second partition takes the rest
+
             log "INFO" "Creating partitions..."
-            echo -e "g\nn\n1\n\n+512M\nt\n1\nn\n2\n\n\np\nw" | fdisk /dev/nbd0 || \
+            echo -e "g\nn\n1\n\n+512M\nt\n1\nn\n2\n\n\np\nw" | fdisk "$LOOPDEV" || \
                 error_exit "Unable to create partitions"
+            lsblk "$LOOPDEV" || true
+            partprobe "$LOOPDEV" || error_exit "Unable to re-read partition table"
             sleep 1
-            
+
+            log "INFO" "Mapping partitions with kpartx..."
+            kpartx -av "$LOOPDEV" || error_exit "kpartx failed"
+            sleep 2
+
+            LOOPBASENAME=$(basename "$LOOPDEV")
+            PART1="/dev/mapper/${LOOPBASENAME}p1"
+            PART2="/dev/mapper/${LOOPBASENAME}p2"
+
             log "INFO" "Creating filesystems..."
-            mkfs.fat -F 32 /dev/nbd0p1 || error_exit "Unable to create FAT32 filesystem"
-            mkfs.btrfs -f /dev/nbd0p2 || error_exit "Unable to create Btrfs filesystem"
-            
-            log "INFO" "Creating Btrfs subvolumes..."
-            mount /dev/nbd0p2 "$TEMP" || error_exit "Unable to mount /dev/nbd0p2"
+            mkfs.fat -F 32 "$PART1" || error_exit "Unable to create FAT32 filesystem"
+            mkfs.btrfs -f "$PART2" || error_exit "Unable to create Btrfs filesystem"
+
+            log "INFO" "Creating btrfs subvolumes..."
+            mount "$PART2" "$TEMP" || error_exit "Unable to mount $PART2"
             btrfs subvol create "$TEMP/@" || error_exit "Unable to create subvolume @"
             btrfs subvol create "$TEMP/@home" || error_exit "Unable to create subvolume @home"
             umount "$TEMP"
             sleep 2
-            
-            log "INFO" "Mounting Btrfs subvolumes..."
-            mount -o subvol=@,autodefrag,compress=zstd:15 /dev/nbd0p2 "$TEMP" || \
+
+            log "INFO" "Mounting btrfs subvolumes..."
+            mount -o subvol=@,autodefrag,compress=zstd:15 "$PART2" "$TEMP" || \
                 error_exit "Unable to mount subvolume @"
             mkdir -p "$TEMP/home"
-            mount -o subvol=@home,autodefrag,compress=zstd:15 /dev/nbd0p2 "$TEMP/home" || \
+            mount -o subvol=@home,autodefrag,compress=zstd:15 "$PART2" "$TEMP/home" || \
                 error_exit "Unable to mount subvolume @home"
             mkdir -p "$TEMP/boot/efi"
-            mount /dev/nbd0p1 "$TEMP/boot/efi" || error_exit "Unable to mount /dev/nbd0p1"
+            mount "$PART1" "$TEMP/boot/efi" || error_exit "Unable to mount EFI partition"
             sleep 2
-            
-            # Copy the built system files into the image while excluding volatile directories
+
             log "INFO" "Copying files to the system..."
             rsync -Pah --exclude=dev --exclude=proc --exclude=sys --exclude=run "$TARGET_DIR/" "$TEMP/" || \
                 error_exit "Unable to copy files to the system"
-            
+
             _mount "$TEMP"
-            
+
             log "INFO" "Creating /etc/fstab..."
-            echo "$(blkid | grep nbd0p1 | cut -d' ' -f2) /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
-            echo "$(blkid | grep nbd0p2 | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
-            echo "$(blkid | grep nbd0p2 | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
-            
-            # IMPORTANT: Install GRUB bootloader inside the chroot environment
+            echo "$(blkid | grep $(basename "$PART1") | cut -d' ' -f2) /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
+            echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
+            echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
+
             log "INFO" "Installing GRUB..."
             chroot "$TEMP" bash -c "grub-install" || log "WARNING" "Error installing GRUB"
-            chroot "$TEMP" bash -c "grub-install --removable" || log "WARNING" "Error installing removable GRUB"
+            chroot "$TEMP" bash -c "grub-install --removable" || log "WARNING" "Error using --removable"
             chroot "$TEMP" bash -c "update-initramfs -u" || log "WARNING" "Error updating initramfs"
             chroot "$TEMP" bash -c "update-grub" || log "WARNING" "Error updating GRUB"
-            
+
             _umount "$TEMP"
-            
+
             umount "$TEMP/boot/efi" || log "WARNING" "Error unmounting /boot/efi"
             umount "$TEMP/home" || log "WARNING" "Error unmounting /home"
-            umount "$TEMP" || log "WARNING" "Error unmounting /"
+            umount "$TEMP" || log "WARNING" "Error unmounting $TEMP"
             sleep 2
-            
-            # Disconnect the qcow2 image from /dev/nbd0
-            log "INFO" "Disconnecting the image from /dev/nbd0..."
-            qemu-nbd --disconnect /dev/nbd0 || log "WARNING" "Error disconnecting the image"
+
+            log "INFO" "Removing partition mappings..."
+            kpartx -d "$LOOPDEV" || log "WARNING" "Error removing kpartx mappings"
             sleep 2
-            
+            log "INFO" "Detaching loop device..."
+            losetup -d "$LOOPDEV" || log "WARNING" "Error detaching loop device"
+            sleep 2
+
+            log "INFO" "Converting raw image back to qcow2 format..."
+            qemu-img convert -O qcow2 "$OUTPUT_FILE.raw" "$OUTPUT_FILE.qcow2" || \
+                error_exit "Unable to convert raw back to qcow2"
+
+            rm -f "$OUTPUT_FILE.raw"
+
             log "SUCCESS" "qcow2 image created successfully: $OUTPUT_FILE.qcow2"
             ;;
             
@@ -698,7 +707,7 @@ function check_dependencies {
     log "INFO" "Checking dependencies..."
     
     # TODO: we need a check for uuid-runtime package
-    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz")
+    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-img" "qemu-nbd" "xz" "kpartx")
     
     for CMD in "${REQUIRED_COMMANDS[@]}"; do
         check_command "$CMD"
