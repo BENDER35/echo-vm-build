@@ -1,9 +1,5 @@
 stages:
-  - home-amd64-qcow2
-  - home-amd64-utm
-  - home-amd64-ova
-  - home-amd64-vmdk
-  - home-amd64-vdi
+  - home
 
 variables:
   DEBIAN_FRONTEND: "noninteractive"
@@ -18,13 +14,13 @@ variables:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
     - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
-    - modprobe loop
+    - modprobe loop || true
     - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
 
 home-amd64-qcow2:
   extends: .build-setup
-  stage: home-amd64-qcow2
+  stage: home
   script:
     - ls -lah
     - chmod +x build.sh
@@ -36,29 +32,44 @@ home-amd64-qcow2:
 
 home-amd64-utm:
   extends: .build-setup
-  stage: home-amd64-utm
+  stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats utm --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
 
 home-amd64-ova:
   extends: .build-setup
-  stage: home-amd64-ova
+  stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats ova --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
 
 home-amd64-vmdk:
   extends: .build-setup
-  stage: home-amd64-vmdk
+  stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats vmdk --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
 
 home-amd64-vdi:
   extends: .build-setup
-  stage: home-amd64-vdi
+  stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats vdi --size 32G
-
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
