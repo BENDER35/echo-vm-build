@@ -379,7 +379,7 @@ function create_image {
             sleep 2
 
             log "INFO" "Copying files to the system..."
-            rsync -Pah --exclude=dev --exclude=proc --exclude=sys --exclude=run "$TARGET_DIR/" "$TEMP/" || \
+            rsync -Pahq --exclude=dev --exclude=proc --exclude=sys --exclude=run "$TARGET_DIR/" "$TEMP/" || \
                 error_exit "Unable to copy files to the system"
 
             _mount "$TEMP"
