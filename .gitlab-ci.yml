@@ -6,7 +6,7 @@ variables:
   DEBCONF_NONINTERACTIVE_SEEN: "true"
 
 # The "extends" option allows configurations to be inherited from other jobs.
-# ".build-image" acts as a template, containing all common configurations 
+# ".build-setup" acts as a template, containing all common configurations 
 # while specific jobs retain only their unique configurations such as scripts and artifact paths.
 .build-setup:
   stage: build
@@ -24,7 +24,7 @@ variables:
     expire_in: 1 week
 
 home-amd64:
-  extends: .build-image
+  extends: .build-setup
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
