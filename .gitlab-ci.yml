@@ -29,10 +29,10 @@ home-amd64-qcow2:
     - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
-      artifacts:
-  expire_in: 1 week
-  paths:
-    - images/*
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
 
 home-amd64-utm:
   extends: .build-setup
