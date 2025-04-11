@@ -14,6 +14,7 @@ variables:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
     - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
+    - apt-get install -y virtualbox
     - modprobe loop || true
     - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
@@ -25,17 +26,6 @@ home-amd64-qcow2:
     - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
-
-home-amd64-utm:
-  extends: .build-setup
-  stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs amd64 --formats utm --size 32G
   artifacts:
     expire_in: 1 week
     paths:
@@ -69,6 +59,40 @@ home-amd64-vdi:
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats vdi --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+home-arm64-utm:
+  extends: .build-setup
+  stage: home
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions home --archs arm64 --formats utm --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+home-arm64-qcow2:
+  extends: .build-setup
+  stage: home
+  script:
+    - ls -lah
+    - chmod +x build.sh
+    - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+home-arm64-vmdk:
+  extends: .build-setup
+  stage: home
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions home --archs arm64 --formats vmdk --size 32G
   artifacts:
     expire_in: 1 week
     paths:
