@@ -26,9 +26,10 @@ variables:
 home-amd64:
   extends: .build-setup
   script:
+    - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
   artifacts:
     paths:
-      - images/Parrot-home-*-amd64.qcow2.xz
+      - images/*
 
