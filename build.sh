@@ -329,9 +329,17 @@ function create_image {
             qemu-img convert -O raw "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.raw" || \
                 error_exit "Conversion to raw failed"
 
+            if [ ! -f "$OUTPUT_FILE.raw" ]; then
+                error_exit "Raw file was not created: $OUTPUT_FILE.raw"
+            fi
+            chmod 644 "$OUTPUT_FILE.raw"
+
             log "INFO" "Attaching raw image to loop device..."
-            LOOPDEV=$(losetup --show --find --partscan "$OUTPUT_FILE.raw") || \
+            LOOPDEV=$(losetup --show --find --partscan "$OUTPUT_FILE.raw") || {
+                log "ERROR" "Failed to attach loop device. Checking loop module status..."
+                lsmod | grep loop || log "WARNING" "Loop module not loaded"
                 error_exit "Unable to attach raw image"
+            }
             sleep 1
 
             log "INFO" "Creating partitions..."

@@ -8,7 +8,7 @@ variables:
 # The "extends" option allows configurations to be inherited from other jobs.
 # ".build-image" acts as a template, containing all common configurations 
 # while specific jobs retain only their unique configurations such as scripts and artifact paths.
-.build-image:
+.build-setup:
   stage: build
   image: parrotsec/core
   tags:
@@ -17,12 +17,13 @@ variables:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
     - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
+    - modprobe loop || true
     - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
   artifacts:
     expire_in: 1 week
 
-build-home-amd64:
+home-amd64:
   extends: .build-image
   script:
     - chmod +x build.sh
