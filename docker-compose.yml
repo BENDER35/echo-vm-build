@@ -1,0 +1,14 @@
+services:
+  home-amd64:
+    image: echo-vm
+    privileged: true
+    volumes:
+      - /path/to/echo/images:/echo/images
+    command: ["-e", "home", "-a", "amd64", "-f", "qcow2", "-s", "32G"]
+
+  home-arm64:
+    image: echo-vm
+    privileged: true
+    volumes:
+      - /path/to/echo/images:/echo/images
+    command: ["-e", "home", "-a", "arm64", "-f", "qcow2", "-s", "32G"]
