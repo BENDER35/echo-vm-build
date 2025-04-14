@@ -142,8 +142,7 @@ function bootstrap {
     debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
                 --include=gnupg2,nano,base-files,qemu-user-static \
                 --exclude=parrot-core,debian-archive-keyring \
-                "$CODENAME" "$TARGET_DIR" https://deb.parrot.sh/direct/parrot/ || \
-                error_exit "Error during debootstrap execution"
+                "$CODENAME" "$TARGET_DIR" https://deb.parrot.sh/direct/parrot/
     
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"
