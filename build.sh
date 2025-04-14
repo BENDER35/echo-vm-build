@@ -293,8 +293,8 @@ function configure_security {
     log "INFO" "Disabling unnecessary services..."
     chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
     
-    find "$TARGET_DIR" -type d -name "__pycache__" -delete || true
-    rm "$TARGET_DIR/root/.bash_history" || true
+    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
+    rm -f "$TARGET_DIR/root/.bash_history" || true
     
     _umount "$TARGET_DIR"
     
