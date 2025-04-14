@@ -14,8 +14,7 @@ variables:
     - apt-get update
     - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
     - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
-    - apt-get install -y virtualbox
-    - modprobe loop || true
+    - apt-get install -y virtualbox virtualbox-dkms
     - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
 
