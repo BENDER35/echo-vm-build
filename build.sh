@@ -244,8 +244,8 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
     
     # Remove Python cache directories and bash history to clean up the system
-    find "$TARGET_DIR" -type d -name "__pycache__" -delete || true
-    rm "$TARGET_DIR/root/.bash_history" || true
+    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
+    rm -f "$TARGET_DIR/root/.bash_history" || true
     
     _umount "$TARGET_DIR"
     
