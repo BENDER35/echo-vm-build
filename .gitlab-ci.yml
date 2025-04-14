@@ -1,5 +1,6 @@
 stages:
   - home
+  - security
 
 variables:
   DEBIAN_FRONTEND: "noninteractive"
@@ -92,6 +93,85 @@ home-arm64-vmdk:
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs arm64 --formats vmdk --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+securitye-amd64-qcow2:
+  extends: .build-setup
+  stage: security
+  script:
+    - ls -lah
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs amd64 --formats qcow2 --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-amd64-ova:
+  extends: .build-setup
+  stage: security
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs amd64 --formats ova --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-amd64-vmdk:
+  extends: .build-setup
+  stage: security
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs amd64 --formats vmdk --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-amd64-vdi:
+  extends: .build-setup
+  stage: security
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs amd64 --formats vdi --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-arm64-utm:
+  extends: .build-setup
+  stage: security
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs arm64 --formats utm --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-arm64-qcow2:
+  extends: .build-setup
+  stage: security
+  script:
+    - ls -lah
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
+  artifacts:
+    expire_in: 1 week
+    paths:
+      - images/*
+
+security-arm64-vmdk:
+  extends: .build-setup
+  stage: security
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions security --archs arm64 --formats vmdk --size 32G
   artifacts:
     expire_in: 1 week
     paths:
