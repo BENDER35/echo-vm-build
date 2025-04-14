@@ -416,30 +416,17 @@ function create_image {
             log "SUCCESS" "qcow2 image created successfully: $OUTPUT_FILE.qcow2"
             ;;
             
-        "vmdk")
+        "vmdk"|"vdi")
             if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
                 log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
                 create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
             fi
-            
-            log "INFO" "Converting image from qcow2 to vmdk..."
-            qemu-img convert -f qcow2 -O vmdk "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.vmdk" || \
-                error_exit "Unable to convert image from qcow2 to vmdk"
-                
-            log "SUCCESS" "vmdk image created successfully: $OUTPUT_FILE.vmdk"
-            ;;
-            
-        "vdi")
-            if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
-                log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
-            fi
-            
-            log "INFO" "Converting image from qcow2 to vdi..."
-            qemu-img convert -f qcow2 -O vdi "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.vdi" || \
-                error_exit "Unable to convert image from qcow2 to vdi"
-                
-            log "SUCCESS" "vdi image created successfully: $OUTPUT_FILE.vdi"
+
+            log "INFO" "Converting image from qcow2 to $FORMAT..."
+            qemu-img convert -f qcow2 -O "$FORMAT" "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.$FORMAT" || \
+                error_exit "Unable to convert image from qcow2 to $FORMAT"
+
+            log "SUCCESS" "$FORMAT image created successfully: $OUTPUT_FILE.$FORMAT"
             ;;
             
         "ova")
