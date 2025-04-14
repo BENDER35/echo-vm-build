@@ -13,16 +13,15 @@ NC='\033[0m'
 # Default configuration parameters:
 VERSION="6.3"
 CODENAME="lory"
-DEFAULT_EDITIONS=("home" "security")
-DEFAULT_ARCHS=("amd64" "arm64")
-IMAGE_FORMATS=("qcow2" "vmdk" "vdi" "ova" "utm") # List of supported image formats
+DEFAULT_EDITIONS=("home", "security")
+DEFAULT_ARCHS=("amd64", "arm64")
+IMAGE_FORMATS=("qcow2", "vmdk", "vdi", "ova", "utm") # List of supported image formats
 DEFAULT_IMAGE_FORMATS=("qcow2")
 DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 32G, 64G, 128G, etc...)
 COMPRESS=true
 OUTPUT_DIR="images" # Default directory where the created images will be stored
 
 function show_usage {
-    echo -e "${BLUE}Parrot VM Builder${NC}"
     echo "Usage: $0 [OPTIONS]"
     echo ""
     echo "Options:"
@@ -34,7 +33,7 @@ function show_usage {
     echo "  -a, --archs ARCHS         Specify the architectures to create (default: ${DEFAULT_ARCHS[*]})"
     echo "                            Possible values: amd64, arm64"
     echo "  -f, --formats FORMATS     Specify the image formats to create (default: ${DEFAULT_IMAGE_FORMATS[*]})"
-    echo "                            Possible values: ${IMAGE_FORMATS[*]}"
+    echo "                            Available values: ${IMAGE_FORMATS[*]}"
     echo "                            Note: 'utm' format is specifically for UTM on macOS"
     echo "  -s, --size SIZE           Specify the image size (default: $DEFAULT_IMAGE_SIZE)"
     echo "  -o, --output DIR          Specify the output directory (default: $OUTPUT_DIR)"
@@ -140,7 +139,7 @@ function bootstrap {
     fi
     
     log "INFO" "Creating the base system with debootstrap..."
-    debootstrap --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
+    debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
                 --include=gnupg2,nano,base-files,qemu-user-static \
                 --exclude=parrot-core,debian-archive-keyring \
                 "$CODENAME" "$TARGET_DIR" https://deb.parrot.sh/direct/parrot/ || \
@@ -390,8 +389,8 @@ function create_image {
             echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
 
             log "INFO" "Installing GRUB..."
-            chroot "$TEMP" bash -c "grub-install" || log "WARNING" "Error installing GRUB"
-            chroot "$TEMP" bash -c "grub-install --removable" || log "WARNING" "Error using --removable"
+            chroot "$TEMP" bash -c "grub-install"
+            chroot "$TEMP" bash -c "grub-install --removable" || log "ERROR" "Error installing GRUB"
             chroot "$TEMP" bash -c "update-initramfs -u" || log "WARNING" "Error updating initramfs"
             chroot "$TEMP" bash -c "update-grub" || log "WARNING" "Error updating GRUB"
 
@@ -465,8 +464,15 @@ function create_image {
             VBoxManage createvm --name "$VM_NAME" --ostype "Debian_64" --register || \
                 error_exit "Unable to create the virtual machine"
             
+            if [ "$EDITION" = "home" ]; then
+                VM_MEMORY=2048
+                VM_CPUS=2
+            else
+                VM_MEMORY=4096
+                VM_CPUS=4
+            fi
             # Configure the virtual machine with necessary settings, do not forget to add the EFI firmware
-            VBoxManage modifyvm "$VM_NAME" --memory 2048 --cpus 2 --firmware efi --acpi on --boot1 disk || \
+            VBoxManage modifyvm "$VM_NAME" --memory "$VM_MEMORY" --cpus "$VM_CPUS" --firmware efi --acpi on --boot1 disk || \
                 error_exit "Unable to configure the virtual machine"
             
             VBoxManage storagectl "$VM_NAME" --name "SATA Controller" --add sata --controller IntelAHCI || \
@@ -720,11 +726,6 @@ function check_dependencies {
     for CMD in "${REQUIRED_COMMANDS[@]}"; do
         check_command "$CMD"
     done
-    
-    # Check if the qemu-nbd module is loaded
-    # if ! modinfo nbd &>/dev/null; then
-    #     error_exit "The kernel module nbd is not available. Install it with 'apt install nbd-client'"
-    # fi
     
     log "SUCCESS" "All dependencies are satisfied"
 }
