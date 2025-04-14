@@ -1,3 +1,8 @@
+# Example:
+# docker build -t echo-vm .
+# docker run --privileged -v /path/to/echo/images:/echo/images echo-vm -e security -a amd64 -f qcow2 -s 32G
+# See build.sh for more options
+
 FROM parrotsec/core:latest
 
 RUN parrot-upgrade
@@ -31,4 +36,6 @@ RUN chmod +x /echo/build.sh
 
 RUN mkdir -p /echo/images
 
-ENTRYPOINT ["/echo/build.sh", "-e", "home", "-a", "arm64", "-f", "qcow2", "-s", "16G"]
+ENTRYPOINT ["/echo/build.sh"]
+
+CMD ["-e", "home", "-a", "amd64", "-f", "qcow2", "-s", "32G"]
