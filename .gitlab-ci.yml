@@ -5,6 +5,7 @@ stages:
 variables:
   DEBIAN_FRONTEND: "noninteractive"
   DEBCONF_NONINTERACTIVE_SEEN: "true"
+  S3_BUCKET: "parrot-release-artifacts"
 
 # Base template configuration for all build jobs
 .build-setup:
@@ -24,8 +25,8 @@ variables:
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
-    - echo "Uploading artifacts to parrot-release-artifacts/"
-    - rclone copy images/ deploy:parrot-release-artifacts/
+    - echo "Uploading artifacts to $S3_BUCKET/"
+    - rclone sync images/ deploy:$S3_BUCKET/
 
 home-amd64-qcow2:
   extends: 
@@ -35,10 +36,10 @@ home-amd64-qcow2:
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
+  #artifacts:
+  #  expire_in: 1 week
+  #  paths:
+  #    - images/*
 
 home-amd64-ova:
   extends: 
@@ -48,142 +49,111 @@ home-amd64-ova:
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats ova --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 home-amd64-vmdk:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats vmdk --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 home-amd64-vdi:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs amd64 --formats vdi --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 home-arm64-utm:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs arm64 --formats utm --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 home-arm64-qcow2:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: home
   script:
-    - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 home-arm64-vmdk:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: home
   script:
     - chmod +x build.sh
     - ./build.sh --editions home --archs arm64 --formats vmdk --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-amd64-qcow2:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
-    - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions security --archs amd64 --formats qcow2 --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-amd64-ova:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs amd64 --formats ova --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-amd64-vmdk:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs amd64 --formats vmdk --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-amd64-vdi:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs amd64 --formats vdi --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-arm64-utm:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs arm64 --formats utm --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-arm64-qcow2:
-  extends: .build-setup
+  extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
-    - ls -lah
     - chmod +x build.sh
     - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
 
 security-arm64-vmdk:
-  extends: .build-setup
+   extends: 
+    - .build-setup
+    - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs arm64 --formats vmdk --size 32G
-  artifacts:
-    expire_in: 1 week
-    paths:
-      - images/*
