@@ -24,9 +24,13 @@ variables:
     - apt-get update && apt-get install -y awscli
     - |
       if [[ "$CI_COMMIT_BRANCH" == "master" ]]; then
+        echo "Configuring AWS CLI with environment variables..."
+        aws configure set aws_access_key_id "$AWS_ACCESS_KEY_ID"
+        aws configure set aws_secret_access_key "$AWS_SECRET_ACCESS_KEY"
+        aws configure set region "$AWS_DEFAULT_REGION"
+
         echo "Uploading artifacts to S3 for job $CI_JOB_NAME..."
         aws s3 cp images/ s3://$S3_BUCKET/ --recursive \
-          --region "$AWS_DEFAULT_REGION" \
           --endpoint-url "$AWS_ENDPOINT_URL"
       fi
 
