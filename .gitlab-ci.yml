@@ -150,10 +150,11 @@ security-arm64-qcow2:
     - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
 
 security-arm64-vmdk:
-   extends: 
+  extends: 
     - .build-setup
     - .deploy
   stage: security
   script:
     - chmod +x build.sh
     - ./build.sh --editions security --archs arm64 --formats vmdk --size 32G
+
