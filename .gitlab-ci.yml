@@ -25,11 +25,7 @@ variables:
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone copy images/ deploy:$S3_BUCKET/ \
-          --s3-upload-cutoff 100M \
-          --s3-chunk-size 100M \
-          --s3-upload-concurrency 4 \
-          --progress
+    - rclone sync images/ deploy:$S3_BUCKET/ 
 
 home-amd64-qcow2:
   extends: 
