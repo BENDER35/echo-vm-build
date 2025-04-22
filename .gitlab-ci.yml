@@ -98,7 +98,7 @@ home-arm64-vmdk:
     paths:
       - images/*
 
-securitye-amd64-qcow2:
+security-amd64-qcow2:
   extends: .build-setup
   stage: security
   script:
