@@ -24,8 +24,8 @@ variables:
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
-    - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone sync images/ deploy:$S3_BUCKET/ 
+    - echo "Uploading artifacts to parrot-release-artifacts/"
+    - rclone copy images/ deploy:parrot-release-artifacts/
 
 home-amd64-qcow2:
   extends: 
