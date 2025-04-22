@@ -22,30 +22,14 @@ variables:
 .deploy:
   after_script:
     - apt-get update && apt-get install -y rclone
-    - |
-      if [[ "$CI_COMMIT_BRANCH" == "master" ]]; then
-        echo "Setting up rclone config..."
-
-        mkdir -p ~/.config/rclone
-
-        cat > ~/.config/rclone/rclone.conf <<EOF
-        [deploy]
-        type = s3
-        provider = Other
-        env_auth = false
-        access_key_id = ${AWS_ACCESS_KEY_ID}
-        secret_access_key = ${AWS_SECRET_ACCESS_KEY}
-        endpoint = ${AWS_ENDPOINT_URL}
-        region = ${AWS_DEFAULT_REGION}
-        EOF   
-
-        echo "Uploading artifacts to $S3_BUCKET/"
-        rclone copy images/ deploy:$S3_BUCKET/ \
+    - mkdir -p ~/.config/rclone || true
+    - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
+    - echo "Uploading artifacts to $S3_BUCKET/"
+    - rclone copy images/ deploy:$S3_BUCKET/ \
           --s3-upload-cutoff 100M \
           --s3-chunk-size 100M \
           --s3-upload-concurrency 4 \
           --progress
-      fi
 
 home-amd64-qcow2:
   extends: 
