@@ -1,3 +1,7 @@
+workflow:
+  auto_cancel:
+    on_new_commit: interruptible
+
 stages:
   - home
   - security
@@ -8,8 +12,9 @@ variables:
   S3_BUCKET: "parrot-release-artifacts"
 
 # Base template configuration for all build jobs
-.build-setup:
+.setup:
   image: parrotsec/core
+  interruptible: true
   tags:
     - docker-privileged
   before_script:
@@ -31,7 +36,7 @@ variables:
 
 home-amd64-qcow2:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -44,7 +49,7 @@ home-amd64-qcow2:
 
 home-amd64-ova:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -53,7 +58,7 @@ home-amd64-ova:
 
 home-amd64-vmdk:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -62,7 +67,7 @@ home-amd64-vmdk:
 
 home-amd64-vdi:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -71,7 +76,7 @@ home-amd64-vdi:
 
 home-arm64-utm:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -80,7 +85,7 @@ home-arm64-utm:
 
 home-arm64-qcow2:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -89,7 +94,7 @@ home-arm64-qcow2:
 
 home-arm64-vmdk:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: home
   script:
@@ -98,7 +103,7 @@ home-arm64-vmdk:
 
 security-amd64-qcow2:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -107,7 +112,7 @@ security-amd64-qcow2:
 
 security-amd64-ova:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -116,7 +121,7 @@ security-amd64-ova:
 
 security-amd64-vmdk:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -125,7 +130,7 @@ security-amd64-vmdk:
 
 security-amd64-vdi:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -134,7 +139,7 @@ security-amd64-vdi:
 
 security-arm64-utm:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -143,7 +148,7 @@ security-arm64-utm:
 
 security-arm64-qcow2:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
@@ -152,7 +157,7 @@ security-arm64-qcow2:
 
 security-arm64-vmdk:
   extends: 
-    - .build-setup
+    - .setup
     - .deploy
   stage: security
   script:
