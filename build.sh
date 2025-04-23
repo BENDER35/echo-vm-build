@@ -263,7 +263,7 @@ function configure_security {
     # This ensures that the Security Edition inherits the base configuration from Home Edition
     if [ -d "$HOME_DIR" ]; then
         log "INFO" "Copying files from the Home Edition..."
-        cp -rp --reflink "$HOME_DIR" "$TARGET_DIR" || \
+        cp -rp --reflink=auto "$HOME_DIR" "$TARGET_DIR" || \
             error_exit "Unable to copy files from the Home Edition"
     else
         error_exit "Home Edition directory ($HOME_DIR) not found"
