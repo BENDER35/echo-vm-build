@@ -10,6 +10,7 @@ variables:
   DEBIAN_FRONTEND: "noninteractive"
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
+  SIZE: 32G
 
 # Base template configuration for all build jobs
 .setup:
@@ -17,13 +18,22 @@ variables:
   interruptible: true
   tags:
     - docker-privileged
-  before_script:
-    - apt-get update
-    - apt-get install -y debootstrap rsync qemu-utils qemu-system util-linux kpartx parted
-    - apt-get install -y xz-utils fdisk btrfs-progs dosfstools uuid-runtime
-    - apt-get install -y virtualbox virtualbox-dkms
-    - echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
-    - echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
+  before_script: |
+    apt-get update
+    apt-get install -y \
+      debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
+      xz-utils fdisk btrfs-progs dosfstools uuid-runtime \
+      virtualbox virtualbox-dkms
+    echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
+    echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
+
+.build:
+  extends: 
+    - .setup
+    - .deploy
+  script:
+    - chmod +x build.sh
+    - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE
 
 .deploy:
   timeout: 3h
@@ -35,132 +45,126 @@ variables:
     - rclone copy images/ deploy:$S3_BUCKET/ --verbose
 
 home-amd64-qcow2:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs amd64 --formats qcow2 --size 32G
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: qcow2
   #artifacts:
   #  expire_in: 1 week
   #  paths:
   #    - images/*
 
 home-amd64-ova:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs amd64 --formats ova --size 32G
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: ova
 
 home-amd64-vmdk:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs amd64 --formats vmdk --size 32G
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: vmdk
 
 home-amd64-vdi:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs amd64 --formats vdi --size 32G
-
-home-arm64-utm:
-  extends: 
-    - .setup
-    - .deploy
-  stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs arm64 --formats utm --size 32G
-
-home-arm64-qcow2:
-  extends: 
-    - .setup
-    - .deploy
-  stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
-
-home-arm64-vmdk:
-  extends: 
-    - .setup
-    - .deploy
-  stage: home
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions home --archs arm64 --formats vmdk --size 32G
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: vdi
 
 security-amd64-qcow2:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs amd64 --formats qcow2 --size 32G
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: qcow2
 
 security-amd64-ova:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs amd64 --formats ova --size 32G
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: ova
 
 security-amd64-vmdk:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs amd64 --formats vmdk --size 32G
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vmdk
 
 security-amd64-vdi:
-  extends: 
-    - .setup
-    - .deploy
+  extends: .build
   stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs amd64 --formats vdi --size 32G
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vdi
 
-security-arm64-utm:
-  extends: 
-    - .setup
-    - .deploy
-  stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs arm64 --formats utm --size 32G
-
-security-arm64-qcow2:
-  extends: 
-    - .setup
-    - .deploy
-  stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
-
-security-arm64-vmdk:
-  extends: 
-    - .setup
-    - .deploy
-  stage: security
-  script:
-    - chmod +x build.sh
-    - ./build.sh --editions security --archs arm64 --formats vmdk --size 32G
-
+# TODO:
+# We will need a server arm, or alternatively use qemu-aarch64-static to run chroot commands.
+#
+# home-arm64-utm:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: home
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions home --archs arm64 --formats utm --size 32G
+#
+# home-arm64-qcow2:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: home
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions home --archs arm64 --formats qcow2 --size 32G
+#
+# home-arm64-vmdk:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: home
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions home --archs arm64 --formats vmdk --size 32G
+#
+# security-arm64-utm:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: security
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions security --archs arm64 --formats utm --size 32G
+#
+# security-arm64-qcow2:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: security
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions security --archs arm64 --formats qcow2 --size 32G
+#
+# security-arm64-vmdk:
+#   extends: 
+#     - .setup
+#     - .deploy
+#   stage: security
+#   script:
+#     - chmod +x build.sh
+#     - ./build.sh --editions security --archs arm64 --formats vmdk --size 32G
