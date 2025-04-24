@@ -272,14 +272,14 @@ function configure_security {
     _mount "$TARGET_DIR"
     
     log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install parrot-tools-full" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full" || \
         log "WARNING" "Error during the installation of security tools"
     
     log "INFO" "Configuring the login manager..."
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
     
     log "INFO" "Cleaning up the system..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         log "WARNING" "Error during system cleanup"
     
     # The following lines are commented out by default to disable Flatpak Postman installation.
@@ -389,7 +389,7 @@ function create_image {
 
             log "INFO" "Installing GRUB..."
             chroot "$TEMP" bash -c "grub-install"
-            chroot "$TEMP" bash -c "grub-install --removable" || log "ERROR" "Error installing GRUB"
+            chroot "$TEMP" bash -c "grub-install --removable" || error_exit "Unable to install GRUB"
             chroot "$TEMP" bash -c "update-initramfs -u" || log "WARNING" "Error updating initramfs"
             chroot "$TEMP" bash -c "update-grub" || log "WARNING" "Error updating GRUB"
 
