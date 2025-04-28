@@ -3,13 +3,18 @@
 # This script is designed to build virtual machine images for ParrotOS.
 # It includes customizable parameters for version, codename, editions, architectures, image formats, size, and compression.
 
+# Default values for the script
+source ./settings/config.sh
+
 # Utility functions
 source ./scripts/logging.sh
 source ./scripts/exit_handler.sh
 source ./scripts/mount_utils.sh
 source ./scripts/bootstrap.sh
-# Default values for the script
-source ./settings/config.sh
+
+# Configure Home and Security Editions
+source ./editions/home.sh
+source ./editions/security.sh
 
 function show_usage {
     echo "Usage: $0 [OPTIONS]"
@@ -39,147 +44,6 @@ function show_usage {
 # If the command is not found, the script exits with an error message
 function check_command {
     command -v "$1" >/dev/null 2>&1 || error_exit "$1 is not installed. Install it using 'apt install $1'"
-}
-
-function configure_home {
-    local ARCH=$1
-    local EDITION=$2
-    local TARGET_DIR="${EDITION}-${ARCH}"
-    
-    log "INFO" "Configuring Home Edition for ${ARCH}"
-    
-    _mount "$TARGET_DIR"
-    
-    log "INFO" "Installing X11 packages..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
-        log "WARNING" "Error during the installation of X11 packages"
-    
-    log "INFO" "Installing the kernel and GRUB..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH grub-efi-$ARCH" || \
-        log "WARNING" "Error during the kernel installation"
-    
-    log "INFO" "Installing system packages..."
-    chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged" || \
-        log "WARNING" "Error during the installation of system packages"
-    
-    log "INFO" "Installing system utilities..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify" || \
-        log "WARNING" "Error during the installation of system utilities"
-    
-    # Install drivers and tools optimized for virtualized environments
-    log "INFO" "Installing drivers for virtualized environments..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
-        log "WARNING" "Error during the installation of virtualization drivers"
-    
-    log "INFO" "Installing packages from backports..."
-    chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install parrot-meta-privacy" || \
-        log "WARNING" "Error during the installation of backports packages (non-critical)"
-    
-    log "INFO" "Installing desktop environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils firefox-esr chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-" || \
-        log "WARNING" "Error during the installation of the desktop environment"
-    
-    # Update the menu launchers to ensure all shortcuts are properly configured
-    log "INFO" "Updating menu launchers..."
-    chroot "$TARGET_DIR" bash -c "/usr/share/parrot-menu/update-launchers" || \
-        log "WARNING" "Error updating menu launchers"
-    
-    log "INFO" "Configuring lightdm..."
-    chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
-    
-    log "INFO" "Final package upgrade..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports" || \
-        log "WARNING" "Error during the package update"
-    
-    # IMPORTANT: Clean up the system by removing unnecessary packages and cleaning the cache
-    log "INFO" "Cleaning the system..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean" || \
-        log "WARNING" "Error during system cleanup"
-   
-    log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
-    
-    log "INFO" "Updating initramfs..."
-    chroot "$TARGET_DIR" bash -c "update-initramfs -u" || \
-        log "WARNING" "Error updating initramfs"
-    
-    # Create a new user with a predefined password "parrot"
-    log "INFO" "Creating user..."
-    chroot "$TARGET_DIR" bash -c "useradd -m -s /bin/bash -p \"\$(openssl passwd parrot)\" user" || \
-        log "WARNING" "Error creating user"
-    
-    echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > "$TARGET_DIR/home/user/Desktop/password.txt"
-    
-    echo -e "# Host addresses\n127.0.0.1  localhost\n127.0.1.1  parrot\n::1        localhost ip6-localhost ip6-loopback\nff02::1    ip6-allnodes\nff02::2    ip6-allrouters\n# Others" > "$TARGET_DIR/etc/hosts"
-    
-    echo -e "parrot" > "$TARGET_DIR/etc/hostname"
-    
-    # Add the user to various system groups for necessary permissions
-    log "INFO" "Adding user to appropriate groups..."
-    chroot "$TARGET_DIR" bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do adduser user $group || true; done'
-    
-    log "INFO" "Configuring autologin..."
-    chroot "$TARGET_DIR" bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
-    
-    log "INFO" "Configuring passwordless sudo..."
-    chroot "$TARGET_DIR" bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
-    
-    # Remove Python cache directories and bash history to clean up the system
-    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
-    rm -f "$TARGET_DIR/root/.bash_history" || true
-    
-    _umount "$TARGET_DIR"
-    
-    log "SUCCESS" "Home Edition configuration completed!"
-}
-
-# Configure the Security Edition by copying the base Home Edition and adding security-specific tools:
-function configure_security {
-    local ARCH=$1
-    local EDITION=$2
-    local HOME_DIR="home-$ARCH"
-    local TARGET_DIR="${EDITION}-${ARCH}"
-    
-    log "INFO" "Configuring Security Edition for $ARCH"
-    
-    # Copy files from the Home Edition to create a base for the Security Edition
-    # This ensures that the Security Edition inherits the base configuration from Home Edition
-    if [ -d "$HOME_DIR" ]; then
-        log "INFO" "Copying files from the Home Edition..."
-        cp -rp --reflink=auto "$HOME_DIR"/. "$TARGET_DIR"/ || \
-            error_exit "Unable to copy files from the Home Edition"
-    else
-        error_exit "Home Edition directory ($HOME_DIR) not found"
-    fi
-    
-    _mount "$TARGET_DIR"
-    
-    log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full" || \
-        log "WARNING" "Error during the installation of security tools"
-    
-    log "INFO" "Configuring the login manager..."
-    chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
-    
-    log "INFO" "Cleaning up the system..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
-        log "WARNING" "Error during system cleanup"
-    
-    # The following lines are commented out by default to disable Flatpak Postman installation.
-    # They can be uncommented if Flatpak application installation is desired.
-    #log "INFO" "Installing Flatpak applications..."
-    #chroot "$TARGET_DIR" bash -c "flatpak -y install flathub com.getpostman.Postman" || \
-    #    log "WARNING" "Error during the installation of Flatpak applications"
-    
-    log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
-    
-    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
-    rm -f "$TARGET_DIR/root/.bash_history" || true
-    
-    _umount "$TARGET_DIR"
-    
-    log "SUCCESS" "Security Edition configuration completed!"
 }
 
 function create_image {
