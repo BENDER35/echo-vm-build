@@ -11,6 +11,7 @@ source ./scripts/logging.sh
 source ./scripts/exit_handler.sh
 source ./scripts/mount_utils.sh
 source ./scripts/bootstrap.sh
+source ./scripts/check_command.sh
 
 # Configure Home and Security Editions
 source ./editions/home.sh
@@ -39,11 +40,6 @@ function show_usage {
     echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G"
     echo ""
     exit 0
-}
-
-# If the command is not found, the script exits with an error message
-function check_command {
-    command -v "$1" >/dev/null 2>&1 || error_exit "$1 is not installed. Install it using 'apt install $1'"
 }
 
 function create_image {
