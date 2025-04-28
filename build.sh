@@ -6,7 +6,8 @@
 # Utility functions
 source ./scripts/logging.sh
 source ./scripts/exit_handler.sh
-
+source ./scripts/mount_utils.sh
+source ./scripts/bootstrap.sh
 # Default values for the script
 source ./settings/config.sh
 
@@ -38,92 +39,6 @@ function show_usage {
 # If the command is not found, the script exits with an error message
 function check_command {
     command -v "$1" >/dev/null 2>&1 || error_exit "$1 is not installed. Install it using 'apt install $1'"
-}
-
-# This is particularly useful in a chroot environment where certain system directories need to be available
-function _mount {
-    log "INFO" "Mounting directories for $1"
-    
-    mkdir -p "$1/proc" "$1/sys" "$1/dev" "$1/run" "$1/tmp" "$1/var/tmp"
-    
-    # Mount various pseudo-filesystems to provide required system information
-    mount --make-slave -t proc proc "$1/proc/" || error_exit "Unable to mount proc"
-    mount --make-slave -t sysfs sysfs "$1/sys/" || error_exit "Unable to mount sysfs"
-    mount --make-slave -t devtmpfs dev "$1/dev/" || error_exit "Unable to mount devtmpfs"
-    
-    # Ensure that the 'pts' directory exists before mounting devpts
-    mkdir -p "$1/dev/pts/"
-    mount --make-slave -t devpts devpts "$1/dev/pts/" || error_exit "Unable to mount devpts"
-    
-    # Mount temporary file systems for runtime directories
-    mount --make-slave -t tmpfs tmpfs "$1/run/" || error_exit "Unable to mount tmpfs (run)"
-    mount --make-slave -t tmpfs tmpfs "$1/tmp/" || error_exit "Unable to mount tmpfs (tmp)"
-    mount --make-slave -t tmpfs tmpfs "$1/var/tmp/" || error_exit "Unable to mount tmpfs (var/tmp)"
-    
-    log "SUCCESS" "Directories mounted successfully"
-}
-
-function _umount {
-    log "INFO" "Unmounting directories for $1"
-    
-    # Use lazy unmount (-l) to unmount directories, which is less aggressive than forcing a detach,
-    # reducing the risk of errors if some resources are still in use
-    umount -l "$1/dev/pts" 2>/dev/null || true
-    umount -l "$1/dev" 2>/dev/null || true
-    umount -l "$1/proc/sys/fs/binfmt_misc" 2>/dev/null || true
-    umount -l "$1/proc" 2>/dev/null || true
-    # This approach is necessary because kernel modules create hidden mount points in /sys
-    # that prevent simple unmounting and block access to modules like nbd
-    umount -dfR "$1/sys" 2>/dev/null || true
-    umount -l "$1/run" 2>/dev/null || true
-    umount -l "$1/tmp" 2>/dev/null || true
-    umount -l "$1/var/tmp" 2>/dev/null || true
-    
-    # This uses lsof to list open files; if there are any, it warns and waits
-    if lsof +D "$1" 2>/dev/null; then
-        log "WARNING" "There are still active processes in the chroot. Waiting 5 seconds..."
-        sleep 5
-        
-        # Forcefully kill any remaining processes using the target directory
-        fuser -k -9 "$1" 2>/dev/null || true
-    fi
-    
-    log "SUCCESS" "Directories unmounted successfully"
-}
-
-# Initialize the base system using debootstrap
-function bootstrap {
-    local ARCH=$1
-    local EDITION=$2
-    local CODENAME=$3
-    local TARGET_DIR="${EDITION}-${ARCH}"
-    
-    log "INFO" "Starting bootstrap for ${EDITION}-${ARCH}"
-    
-    # If the target directory already exists, remove it to start fresh
-    if [ -d "$TARGET_DIR" ]; then
-        log "WARNING" "The directory $TARGET_DIR already exists. Removing it..."
-        rm -rf "$TARGET_DIR" || error_exit "Unable to remove the directory $TARGET_DIR"
-    fi
-    
-    log "INFO" "Creating the base system with debootstrap..."
-    debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
-                --include=gnupg2,nano,base-files,qemu-user-static \
-                --exclude=parrot-core,debian-archive-keyring \
-                "$CODENAME" "$TARGET_DIR" https://deb.parrot.sh/direct/parrot/
-    
-    log "INFO" "Customizing the base system..."
-    _mount "$TARGET_DIR"
-    chroot "$TARGET_DIR" bash -c "apt update && echo | apt -y install parrot-core" || \
-        error_exit "Error during the installation of parrot-core package"
-    
-    mkdir -p "$TARGET_DIR/var/tmp" "$TARGET_DIR/tmp"
-    _umount "$TARGET_DIR"
-    
-    # Clean the APT cache to reduce the final image size
-    rm -rf "$TARGET_DIR/var/cache/apt/"* "$TARGET_DIR/var/lib/apt/lists/"*
-    
-    log "SUCCESS" "Bootstrap completed for ${EDITION}-${ARCH}"
 }
 
 function configure_home {
