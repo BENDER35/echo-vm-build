@@ -1,5 +1,7 @@
 #!/bin/bash
 
+source ./logging.sh
+
 # Only proceed with compression if the COMPRESS flag is set to true.
 function compress_images {
     local ARCH=$1

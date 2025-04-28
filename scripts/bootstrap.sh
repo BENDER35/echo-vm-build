@@ -1,8 +1,8 @@
 #!/bin/bash
 # Initialize the base system using debootstrap
-source ./scripts/logging.sh
-source ./scripts/exit_handler.sh
-source ./scripts/mount_utils.sh
+source ./logging.sh
+source ./exit_handler.sh
+source ./mount_utils.sh
 
 function bootstrap {
     local ARCH=$1

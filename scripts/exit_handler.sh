@@ -1,6 +1,6 @@
 #!/bin/bash
 
-source ../scripts/logging.sh
+source ./logging.sh
 
 function error_exit {
     log "ERROR" "$1"
