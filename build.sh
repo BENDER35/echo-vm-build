@@ -3,23 +3,12 @@
 # This script is designed to build virtual machine images for ParrotOS.
 # It includes customizable parameters for version, codename, editions, architectures, image formats, size, and compression.
 
-# Define color codes for terminal output to enhance readability:
-RED='\033[0;31m'
-GREEN='\033[0;32m'
-BLUE='\033[0;34m'
-YELLOW='\033[0;33m'
-NC='\033[0m'
+# Utility functions
+source ./scripts/logging.sh
+source ./scripts/exit_handler.sh
 
-# Default configuration parameters:
-VERSION="6.3"
-CODENAME="lory"
-DEFAULT_EDITIONS=("home" "security")
-DEFAULT_ARCHS=("amd64" "arm64")
-IMAGE_FORMATS=("qcow2" "vmdk" "vdi" "ova" "utm") # List of supported image formats
-DEFAULT_IMAGE_FORMATS=("qcow2")
-DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 32G, 64G, 128G, etc...)
-COMPRESS=true
-OUTPUT_DIR="images" # Default directory where the created images will be stored
+# Default values for the script
+source ./settings/config.sh
 
 function show_usage {
     echo "Usage: $0 [OPTIONS]"
@@ -44,27 +33,6 @@ function show_usage {
     echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G"
     echo ""
     exit 0
-}
-
-
-function log {
-    local level=$1
-    local message=$2
-    local color=$NC
-    
-    case $level in
-        "INFO") color=$BLUE ;;
-        "SUCCESS") color=$GREEN ;;
-        "WARNING") color=$YELLOW ;;
-        "ERROR") color=$RED ;;
-    esac
-    
-    echo -e "${color}[$level]${NC} $message"
-}
-
-function error_exit {
-    log "ERROR" "$1"
-    exit 1 
 }
 
 # If the command is not found, the script exits with an error message
