@@ -13,6 +13,7 @@ source ./scripts/mount_utils.sh
 source ./scripts/bootstrap.sh
 source ./scripts/check_command.sh
 source ./scripts/compress.sh
+source ./scripts/check_dependencies.sh
 
 # Configure Home and Security Editions
 source ./editions/home.sh
