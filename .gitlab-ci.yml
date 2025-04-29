@@ -37,7 +37,7 @@ variables:
 
 .deploy:
   timeout: 3h
-  after_script:
+  script:
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
