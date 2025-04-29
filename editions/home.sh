@@ -8,9 +8,10 @@ source ./scripts/bootstrap.sh
 function configure_home {
     local ARCH=$1
     local EDITION=$2
-    local TARGET_DIR="${EDITION}-${ARCH}"
+    local VARIANT=$3
+    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
     
-    log "INFO" "Configuring Home Edition for ${ARCH}"
+    log "INFO" "Configuring Home Edition for ${ARCH} (${VARIANT})..."
     
     _mount "$TARGET_DIR"
     
@@ -40,7 +41,7 @@ function configure_home {
         log "WARNING" "Error during the installation of backports packages (non-critical)"
     
     log "INFO" "Installing desktop environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-mate parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils firefox-esr chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install parrot-meta-devel parrot-meta-crypto parrot-interface parrot-interface-home parrot-desktop-${VARIANT} parrot-meta-devel codium golang-go nodejs npm default-jdk python3-pip git podman podman-docker flatpak flatpak-xdg-utils firefox-esr chromium- mate-user-guide- pocketsphinx-en-us- libreoffice-help-en-us- mythes-en-us- libreoffice-help-common- espeak-ng-data-" || \
         log "WARNING" "Error during the installation of the desktop environment"
     
     # Update the menu launchers to ensure all shortcuts are properly configured

@@ -28,6 +28,8 @@ function show_usage {
     echo "  -c, --codename CODENAME   Specify the codename (default: $CODENAME)"
     echo "  -e, --editions EDITIONS   Specify the editions to create (default: ${DEFAULT_EDITIONS[*]})"
     echo "                            Possible values: home, security"
+    echo "  -d, --variant VARIANT     Specify the desktop enviroment (default: ${DEFAULT_VARIANTS[*]})"
+    echo "                            Possible values: xfce, mate, gnome, kde"                     
     echo "  -a, --archs ARCHS         Specify the architectures to create (default: ${DEFAULT_ARCHS[*]})"
     echo "                            Possible values: amd64, arm64"
     echo "  -f, --formats FORMATS     Specify the image formats to create (default: ${DEFAULT_IMAGE_FORMATS[*]})"
@@ -38,8 +40,8 @@ function show_usage {
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 6.3 --editions home --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G"
+    echo "  $0 --version 6.3 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
@@ -50,11 +52,13 @@ function create_image {
     local VERSION=$3
     local FORMAT=$4
     local SIZE=$5
-    local TARGET_DIR="${EDITION}-${ARCH}"
-    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION-${VERSION}_$ARCH"
+    local VARIANT=$6
+    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
+    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION-${VARIANT}-${VERSION}_$ARCH"
     local TEMP=$(mktemp -d)
     
-    log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}"
+    log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}-${VARIANT}..."
+    log "INFO" "Directory: $TARGET_DIR"
     
     if [ ! -d "$TARGET_DIR" ]; then
         error_exit "Directory $TARGET_DIR not found"
@@ -164,7 +168,7 @@ function create_image {
         "vmdk"|"vdi")
             if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
                 log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
+                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT"
             fi
 
             log "INFO" "Converting image from qcow2 to $FORMAT..."
@@ -178,7 +182,7 @@ function create_image {
             # Create the vmdk image if it does not exist already.
             if [ ! -f "$OUTPUT_FILE.vmdk" ]; then
                 log "WARNING" "vmdk file not found. Creating vmdk image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "vmdk" "$SIZE"
+                create_image "$ARCH" "$EDITION" "$VERSION" "vmdk" "$SIZE" "$VARIANT"
             fi
             
             log "INFO" "Creating OVA image..."
@@ -432,6 +436,7 @@ function main {
     fi
     
     EDITIONS=("${DEFAULT_EDITIONS[@]}")
+    VARIANTS=("${DEFAULT_VARIANTS[@]}")
     ARCHS=("${DEFAULT_ARCHS[@]}")
     FORMATS=("${DEFAULT_IMAGE_FORMATS[@]}")
     IMAGE_SIZE="$DEFAULT_IMAGE_SIZE"
@@ -452,6 +457,10 @@ function main {
             # Split comma-separated editions into an array.    
             -e|--editions)
                 IFS=',' read -ra EDITIONS <<< "$2"
+                shift 2
+                ;;
+            -d|--variant)
+                IFS=',' read -ra VARIANTS <<< "$2"
                 shift 2
                 ;;
             -a|--archs)
@@ -485,6 +494,12 @@ function main {
             error_exit "Invalid edition: $EDITION"
         fi
     done
+
+    for VARIANT in "${VARIANTS[@]}"; do
+        if [[ ! " ${DEFAULT_VARIANTS[*]} " =~ " ${VARIANT} " ]]; then
+            error_exit "Invalid desktop enviroment: $VARIANT"
+        fi
+    done
     
     for ARCH in "${ARCHS[@]}"; do
         if [[ ! " ${DEFAULT_ARCHS[*]} " =~ " ${ARCH} " ]]; then
@@ -502,38 +517,40 @@ function main {
     
     mkdir -p "$OUTPUT_DIR"
     
-    for ARCH in "${ARCHS[@]}"; do
-        for EDITION in "${EDITIONS[@]}"; do
-            log "INFO" "Starting build for $EDITION-$ARCH"
-            
-            case $EDITION in
-                "home")
-                    bootstrap "$ARCH" "$EDITION" "$CODENAME"
-                    configure_home "$ARCH" "$EDITION"
-                    ;;
-                "security")
-                    # If the Home Edition doesn't exist, create it first
-                    if [ ! -d "home-$ARCH" ]; then
-                        bootstrap "$ARCH" "home" "$CODENAME"
-                        configure_home "$ARCH" "home"
-                    fi
-                    bootstrap "$ARCH" "$EDITION" "$CODENAME"
-                    configure_security "$ARCH" "$EDITION"
-                    ;;
-                *)
-                    error_exit "Unsupported edition: $EDITION"
-                    ;;
-            esac
-            
-            for FORMAT in "${FORMATS[@]}"; do
-                create_image "$ARCH" "$EDITION" "$VERSION" "$FORMAT" "$IMAGE_SIZE"
+    for VARIANT in "${VARIANTS[@]}"; do
+        for ARCH in "${ARCHS[@]}"; do
+            for EDITION in "${EDITIONS[@]}"; do
+                log "INFO" "Starting build for $EDITION-$ARCH ($VARIANT)"
+                
+                case $EDITION in
+                    "home")
+                        bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
+                        configure_home "$ARCH" "$EDITION" "$VARIANT"
+                        ;;
+                    "security")
+                        # If the Home Edition for this variant doesn't exist, create it first
+                        if [ ! -d "home-$ARCH-$VARIANT" ]; then
+                            bootstrap "$ARCH" "home" "$CODENAME" "$VARIANT"
+                            configure_home "$ARCH" "home" "$VARIANT"
+                        fi
+                        bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
+                        configure_security "$ARCH" "$EDITION" "$VARIANT"
+                        ;;
+                    *)
+                        error_exit "Unsupported edition: $EDITION"
+                        ;;
+                esac
+
+                for FORMAT in "${FORMATS[@]}"; do
+                    create_image "$ARCH" "$EDITION" "$VERSION" "$FORMAT" "$IMAGE_SIZE" "$VARIANT"
+                done
+
+                if [ "$COMPRESS" = true ]; then
+                    compress_images "$ARCH" "$EDITION" "$VERSION" "$VARIANT"
+                fi
+
+                log "SUCCESS" "Build for $EDITION-$ARCH ($VARIANT) completed!"
             done
-            
-            if [ "$COMPRESS" = true ]; then
-                compress_images "$ARCH" "$EDITION" "$VERSION"
-            fi
-            
-            log "SUCCESS" "Build for $EDITION-$ARCH completed"
         done
     done
     
