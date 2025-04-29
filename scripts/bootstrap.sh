@@ -8,7 +8,8 @@ function bootstrap {
     local ARCH=$1
     local EDITION=$2
     local CODENAME=$3
-    local TARGET_DIR="${EDITION}-${ARCH}"
+    local VARIANT=$4
+    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
     
     log "INFO" "Starting bootstrap for ${EDITION}-${ARCH}"
     
@@ -35,5 +36,5 @@ function bootstrap {
     # Clean the APT cache to reduce the final image size
     rm -rf "$TARGET_DIR/var/cache/apt/"* "$TARGET_DIR/var/lib/apt/lists/"*
     
-    log "SUCCESS" "Bootstrap completed for ${EDITION}-${ARCH}"
+    log "SUCCESS" "Bootstrap completed for ${EDITION}-${ARCH}-${VARIANT}"
 }
