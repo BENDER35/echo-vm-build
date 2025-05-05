@@ -219,7 +219,7 @@ function create_image {
             log "INFO" "Exporting virtual machine as OVA..."
             EDITION_TITLE="$(tr '[:lower:]' '[:upper:]' <<< ${EDITION:0:1})${EDITION:1}"
             VARIANT_UPPER="$(echo "$VARIANT" | tr '[:lower:]' '[:upper:]')"
-            CLEAN_VM_NAME="Parrot OS ${EDITION_TITLE} Edition ${VARIANT_UPPER} ${VERSION}"
+            CLEAN_VM_NAME="Parrot OS ${VERSION} ${VARIANT_UPPER} ${EDITION_TITLE} Edition"
             
             VBoxManage export "$VM_NAME" --output "$OUTPUT_FILE.ova" --vsys 0 --vmname "$CLEAN_VM_NAME" || \
                 error_exit "Unable to export the virtual machine as OVA"
