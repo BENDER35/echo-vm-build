@@ -190,7 +190,7 @@ function create_image {
             # Ensure that VBoxManage (VirtualBox) is installed as it is required for OVA export
             check_command "VBoxManage"
             
-            VM_NAME="Parrot-$EDITION-${VERSION}_$ARCH"
+            VM_NAME="Parrot-$EDITION-${VARIANT}-${VERSION}_$ARCH"
             
             # Unregister and delete the temporary VM if it already exists
             VBoxManage unregistervm "$VM_NAME" --delete >/dev/null 2>&1 || true
@@ -200,7 +200,7 @@ function create_image {
                 error_exit "Unable to create the virtual machine"
             
             if [ "$EDITION" = "home" ]; then
-                VM_MEMORY=2048
+                VM_MEMORY=4096
                 VM_CPUS=2
             else
                 VM_MEMORY=4096
