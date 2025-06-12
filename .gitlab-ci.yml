@@ -11,6 +11,7 @@ variables:
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
   SIZE: 32G
+  VERSION: 6.4
 
 # Base template configuration for all build jobs
 .setup:
@@ -152,37 +153,41 @@ amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-# security-amd64-qcow2:
-#   extends: .build
-#   stage: security
-#   variables:
-#     EDITION: security
-#     ARCH: amd64
-#     FORMAT: qcow2
+amd64-mate-qcow2:
+  extends: .build
+  stage: security
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: qcow2
+    VARIANT: mate
 
-# security-amd64-ova:
-#   extends: .build
-#   stage: security
-#   variables:
-#     EDITION: security
-#     ARCH: amd64
-#     FORMAT: ova
+amd64-mate-ova:
+  extends: .build
+  stage: security
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: ova
+    VARIANT: mate
 
-# security-amd64-vmdk:
-#   extends: .build
-#   stage: security
-#   variables:
-#     EDITION: security
-#     ARCH: amd64
-#     FORMAT: vmdk
+amd64-mate-vmdk:
+  extends: .build
+  stage: security
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vmdk
+    VARIANT: mate
 
-# security-amd64-vdi:
-#   extends: .build
-#   stage: security
-#   variables:
-#     EDITION: security
-#     ARCH: amd64
-#     FORMAT: vdi
+amd64-mate-vdi:
+  extends: .build
+  stage: security
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vdi
+    VARIANT: mate
 
 # TODO:
 # We will need a server arm, or alternatively use qemu-aarch64-static to run chroot commands.

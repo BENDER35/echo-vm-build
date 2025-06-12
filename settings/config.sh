@@ -2,7 +2,7 @@
 # This file contains the default values for the script
 # and can be overridden by the user in the config file.
 
-VERSION="6.3"
+VERSION="6.4"
 CODENAME="lory"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")
