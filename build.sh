@@ -233,7 +233,7 @@ function create_image {
 
             if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
                 log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE"
+                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT"
             fi
             
             log "INFO" "Creating UTM package..."
