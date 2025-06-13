@@ -117,7 +117,7 @@ variables:
 #     FORMAT: vdi
 #     VARIANT: kde
 
-amd64-mate-qcow2:
+home-amd64-mate-qcow2:
   extends: .build
   stage: home
   variables:
@@ -126,7 +126,7 @@ amd64-mate-qcow2:
     FORMAT: qcow2
     VARIANT: mate
 
-amd64-mate-ova:
+home-amd64-mate-ova:
   extends: .build
   stage: home
   variables:
@@ -135,7 +135,7 @@ amd64-mate-ova:
     FORMAT: ova
     VARIANT: mate
 
-amd64-mate-vmdk:
+home-amd64-mate-vmdk:
   extends: .build
   stage: home
   variables:
@@ -144,7 +144,7 @@ amd64-mate-vmdk:
     FORMAT: vmdk
     VARIANT: mate
 
-amd64-mate-vdi:
+home-amd64-mate-vdi:
   extends: .build
   stage: home
   variables:
@@ -153,7 +153,7 @@ amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-amd64-mate-qcow2:
+security-amd64-mate-qcow2:
   extends: .build
   stage: security
   variables:
@@ -162,7 +162,7 @@ amd64-mate-qcow2:
     FORMAT: qcow2
     VARIANT: mate
 
-amd64-mate-ova:
+security-amd64-mate-ova:
   extends: .build
   stage: security
   variables:
@@ -171,7 +171,7 @@ amd64-mate-ova:
     FORMAT: ova
     VARIANT: mate
 
-amd64-mate-vmdk:
+security-amd64-mate-vmdk:
   extends: .build
   stage: security
   variables:
@@ -180,7 +180,7 @@ amd64-mate-vmdk:
     FORMAT: vmdk
     VARIANT: mate
 
-amd64-mate-vdi:
+security-amd64-mate-vdi:
   extends: .build
   stage: security
   variables:
