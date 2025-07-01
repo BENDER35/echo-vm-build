@@ -25,9 +25,32 @@ function configure_security {
     fi
     
     _mount "$TARGET_DIR"
+
+    REMOVE_PACKAGES=(
+        "python3-azure-"
+        "dotnet-sdk-6-"
+        "dotnet-sdk-7-"
+        "dotnet-sdk-8-"
+        "dotnet-sdk-9-"
+        "llvm-15-dev-"
+        "llvm-14-dev-"
+        "libboost1.74-dev-"
+        "awscli-"
+        "dotnet-runtime-6.0-"
+        "dotnet-runtime-7.0-"
+        "dotnet-runtime-8.0-"
+        "dotnet-runtime-9.0-"
+        "llvm-14-"
+        "llvm-15-"
+        "dotnet-targeting-pack-9.0-"
+        "dotnet-targeting-pack-8.0-"
+        "dotnet-targeting-pack-7.0-"
+        "dotnet-targeting-pack-6.0-"
+        "mingw-w64-"
+    )
     
     log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix ${REMOVE_PACKAGES[*]}" || \
         log "WARNING" "Error during the installation of security tools"
     
     log "INFO" "Configuring the login manager..."
@@ -44,7 +67,7 @@ function configure_security {
     #    log "WARNING" "Error during the installation of Flatpak applications"
     
     log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
+    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true; systemctl disable dnsmasq || true"
     
     [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
     rm -f "$TARGET_DIR/root/.bash_history" || true
