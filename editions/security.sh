@@ -9,10 +9,11 @@ source ./scripts/bootstrap.sh
 function configure_security {
     local ARCH=$1
     local EDITION=$2
-    local HOME_DIR="home-$ARCH"
-    local TARGET_DIR="${EDITION}-${ARCH}"
+    local VARIANT=$3
+    local HOME_DIR="home-$ARCH-$VARIANT"
+    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
     
-    log "INFO" "Configuring Security Edition for $ARCH"
+    log "INFO" "Configuring Security Edition for ${ARCH} (${VARIANT})..."
     
     # Copy files from the Home Edition to create a base for the Security Edition
     # This ensures that the Security Edition inherits the base configuration from Home Edition
@@ -28,10 +29,6 @@ function configure_security {
 
     REMOVE_PACKAGES=(
         "python3-azure-"
-        "dotnet-sdk-6-"
-        "dotnet-sdk-7-"
-        "dotnet-sdk-8-"
-        "dotnet-sdk-9-"
         "llvm-15-dev-"
         "llvm-14-dev-"
         "libboost1.74-dev-"
