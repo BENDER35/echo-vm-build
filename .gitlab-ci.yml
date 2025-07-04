@@ -15,6 +15,7 @@ variables:
 
 # Base template configuration for all build jobs
 .setup:
+  timeout: 1d
   image: parrotsec/core
   interruptible: true
   tags:
@@ -29,6 +30,7 @@ variables:
     echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
 
 .build:
+  timeout: 1d
   extends: 
     - .setup
     - .deploy
@@ -37,7 +39,7 @@ variables:
     - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
 
 .deploy:
-  timeout: 6h
+  timeout: 1d
   after_script:
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
