@@ -45,7 +45,7 @@ variables:
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone copy images/ deploy:$S3_BUCKET/ --verbose
+    - rclone copy images/ deploy:$S3_BUCKET/ --verbose --contimeout=6h --timeout=6h
 
 # amd64-gnome-qcow2:
 #   extends: .build
@@ -155,6 +155,15 @@ home-amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
+home-amd64-mate-utm:
+  extends: .build
+  stage: home
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: utm
+    VARIANT: mate
+
 security-amd64-mate-qcow2:
   extends: .build
   stage: security
@@ -189,6 +198,15 @@ security-amd64-mate-vdi:
     EDITION: security
     ARCH: amd64
     FORMAT: vdi
+    VARIANT: mate
+
+security-amd64-mate-utm:
+  extends: .build
+  stage: security
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: utm
     VARIANT: mate
 
 # TODO:
