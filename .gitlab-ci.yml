@@ -37,7 +37,7 @@ variables:
     - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
 
 .deploy:
-  timeout: 3h
+  timeout: 6h
   after_script:
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
