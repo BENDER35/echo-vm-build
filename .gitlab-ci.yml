@@ -155,7 +155,7 @@ home-amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-home-amd64-mate-utm:
+home-arm64-mate-utm:
   extends: .build
   stage: home
   variables:
@@ -200,7 +200,7 @@ security-amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-security-amd64-mate-utm:
+security-arm64-mate-utm:
   extends: .build
   stage: security
   variables:
