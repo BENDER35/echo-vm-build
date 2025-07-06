@@ -155,14 +155,14 @@ home-amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-home-arm64-mate-utm:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: arm64
-    FORMAT: utm
-    VARIANT: mate
+# home-arm64-mate-utm:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: arm64
+#     FORMAT: utm
+#     VARIANT: mate
 
 security-amd64-mate-qcow2:
   extends: .build
@@ -200,14 +200,14 @@ security-amd64-mate-vdi:
     FORMAT: vdi
     VARIANT: mate
 
-security-arm64-mate-utm:
-  extends: .build
-  stage: security
-  variables:
-    EDITION: security
-    ARCH: arm64
-    FORMAT: utm
-    VARIANT: mate
+# security-arm64-mate-utm:
+#   extends: .build
+#   stage: security
+#   variables:
+#     EDITION: security
+#     ARCH: arm64
+#     FORMAT: utm
+#     VARIANT: mate
 
 # TODO:
 # We will need a server arm, or alternatively use qemu-aarch64-static to run chroot commands.
