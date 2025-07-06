@@ -33,16 +33,8 @@ function configure_security {
         "llvm-14-dev-"
         "libboost1.74-dev-"
         "awscli-"
-        "dotnet-runtime-6.0-"
-        "dotnet-runtime-7.0-"
-        "dotnet-runtime-8.0-"
-        "dotnet-runtime-9.0-"
         "llvm-14-"
         "llvm-15-"
-        "dotnet-targeting-pack-9.0-"
-        "dotnet-targeting-pack-8.0-"
-        "dotnet-targeting-pack-7.0-"
-        "dotnet-targeting-pack-6.0-"
         "mingw-w64-"
     )
     
