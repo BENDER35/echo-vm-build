@@ -209,9 +209,19 @@ function create_image {
             # Configure the virtual machine with necessary settings, do not forget to add the EFI firmware
             VBoxManage modifyvm "$VM_NAME" --memory "$VM_MEMORY" --cpus "$VM_CPUS" --firmware efi --acpi on --boot1 disk || \
                 error_exit "Unable to configure the virtual machine"
+
+            # Enable graphics settings: VMSVGA with 128 MB of VRAM and 3D acceleration
+            VBoxManage modifyvm "$VM_NAME" --graphicscontroller vmsvga --vram 128 --accelerate3d on || \
+                error_exit "Unable to adjust graphics settings"
+
+            VBoxManage modifyvm "$VM_NAME" --draganddrop bidirectional || \
+                error_exit "Unable to enable drag and drop feature"
             
             VBoxManage storagectl "$VM_NAME" --name "SATA Controller" --add sata --controller IntelAHCI || \
                 error_exit "Unable to create SATA controller"
+
+            VBoxManage modifyvm "$VM_NAME" --clipboard bidirectional || \
+                log "WARNING" "Unable to enable clipboard sharing"
             
             VBoxManage storageattach "$VM_NAME" --storagectl "SATA Controller" --port 0 --device 0 --type hdd --medium "$OUTPUT_FILE.vmdk" || \
                 error_exit "Unable to attach the disk"
