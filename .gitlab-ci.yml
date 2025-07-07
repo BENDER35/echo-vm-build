@@ -10,7 +10,7 @@ variables:
   DEBIAN_FRONTEND: "noninteractive"
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
-  SIZE: 32G
+  SIZE: 64G
   VERSION: 6.4
 
 # Base template configuration for all build jobs
