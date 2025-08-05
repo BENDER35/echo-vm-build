@@ -2,9 +2,6 @@
 # This script provides functions to mount and unmount directories in a Linux environment.
 # It is designed to be used in a chroot environment, where certain system directories need to be available.
 
-source ./logging.sh
-source ./error_handling.sh
-
 function _mount {
     log "INFO" "Mounting directories for $1"
     

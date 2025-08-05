@@ -1,8 +1,5 @@
 #!/bin/bash
 
-source ./logging.sh
-source ./check_command.sh
-
 function check_dependencies {
     log "INFO" "Checking dependencies..."
     
