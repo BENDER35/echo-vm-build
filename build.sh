@@ -288,9 +288,18 @@ function create_image {
             VBoxManage modifyvm "$VM_NAME" --memory "$VM_MEMORY" --cpus "$VM_CPUS" --firmware efi --acpi on --boot1 disk || \
                 error_exit "Unable to configure the virtual machine"
 
+            VBoxManage modifyvm "$VM_NAME" --icon-file ./assets/logo.png || \
+                log "WARNING" "Unable to add ParrotSec logo"
+
             # Enable graphics settings: VMSVGA with 128 MB of VRAM and 3D acceleration
             VBoxManage modifyvm "$VM_NAME" --graphicscontroller vmsvga --vram 128 --accelerate3d on || \
                 error_exit "Unable to adjust graphics settings"
+
+            # It is necessary to install the Guest Additions pack to enable auto‑resize
+            #
+            # echo "$(VBoxManage list systemproperties | grep 'Default machine folder' | awk -F': ' '{print $2}')/VBoxGuestAdditions.iso"
+            VBoxManage setextradata "$VM_NAME" VBoxInternal2/EfiGraphicsResolution 1920x1080 || \
+                log "WARNING" "Unable to set a default window resolution"
 
             VBoxManage modifyvm "$VM_NAME" --draganddrop bidirectional || \
                 error_exit "Unable to enable drag and drop feature"
