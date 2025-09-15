@@ -12,6 +12,7 @@ RUN apt-get update && apt-get install -y \
     qemu-utils \
     qemu-system-x86 \
     qemu-user-static \
+    qemu-system-arm \
     btrfs-progs \
     xz-utils \
     fdisk \
@@ -32,10 +33,15 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /echo
 
 COPY build.sh /echo/build.sh
+COPY scripts/ /echo/scripts/
+COPY settings/ /echo/settings/
+COPY editions/ /echo/editions/
 RUN chmod +x /echo/build.sh
 
 RUN mkdir -p /echo/images
 
 ENTRYPOINT ["/echo/build.sh"]
 
-CMD ["-e", "home", "-a", "amd64", "-f", "qcow2", "-s", "32G"]
+CMD ["-e", "home", "-a", "amd64", "-f", "ova", "-s", "32G"]
+
+# docker run --rm -it --privileged -v "$(pwd)/images":/echo/images echo-vm -e home -d mate -a amd64 -f ova
