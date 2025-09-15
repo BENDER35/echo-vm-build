@@ -2,8 +2,10 @@
 # This file contains the default values for the script
 # and can be overridden by the user in the config file.
 
-VERSION="6.4"
-CODENAME="lory"
+VERSION="7.0"
+CODENAME="echo"
+MIRROR="deb.parrotsec.io/parrot"
+BACKPORTS="echo-backports"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")
 DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")

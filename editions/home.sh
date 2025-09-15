@@ -37,7 +37,7 @@ function configure_home {
         log "WARNING" "Error during the installation of virtualization drivers"
     
     log "INFO" "Installing packages from backports..."
-    chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install parrot-meta-privacy" || \
+    chroot "$TARGET_DIR" bash -c "apt -y -t ${BACKPORTS} install parrot-meta-privacy" || \
         log "WARNING" "Error during the installation of backports packages (non-critical)"
 
     INSTALL_PACKAGES=(
@@ -108,7 +108,7 @@ function configure_home {
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${REMOVE_PACKAGES[*]}"
     
     log "INFO" "Installing desktop environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install $ALL_PACKAGES" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t ${BACKPORTS} install $ALL_PACKAGES" || \
         log "WARNING" "Error during the installation of the desktop environment"
     
     # Update the menu launchers to ensure all shortcuts are properly configured
@@ -120,7 +120,7 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
     
     log "INFO" "Final package upgrade..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t ${BACKPORTS}" || \
         log "WARNING" "Error during the package update"
     
     # IMPORTANT: Clean up the system by removing unnecessary packages and cleaning the cache
