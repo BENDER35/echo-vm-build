@@ -5,7 +5,7 @@
 VERSION="7.0"
 CODENAME="echo"
 MIRROR="deb.parrotsec.io/parrot"
-BACKPORTS="echo-backports"
+BACKPORTS="${CODENAME}-backports"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")
 DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")
