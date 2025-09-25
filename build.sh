@@ -4,10 +4,11 @@
 # It includes customizable parameters for version, codename, editions, 
 # architectures, image formats, size, and compression.
 
+set -euo pipefail
+
 # Default values for the script.
 source ./settings/config.sh
 
-# Utilities.
 source ./scripts/logging.sh
 source ./scripts/exit_handler.sh
 source ./scripts/mount_utils.sh
@@ -42,8 +43,8 @@ function show_usage {
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 6.3 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 --version 7.0 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 7.0 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }

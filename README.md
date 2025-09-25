@@ -14,7 +14,7 @@ This repository contains all the scripts to build a full ParrotOS virtual machin
 
 The qcow2 image is the basis for all other formats, so it will be created first and probably reused.
 
-![Image Creation Process](./image_creation_process.png)
+![Image Creation Process](./assets/image_creation_process.png)
 
 # Requirements
 

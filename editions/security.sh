@@ -40,7 +40,7 @@ function configure_security {
     
     log "INFO" "Installing security tools..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix ${REMOVE_PACKAGES[*]}" || \
-        log "WARNING" "Error during the installation of security tools"
+        error_exit "Error during the installation of security tools"
     
     log "INFO" "Configuring the login manager..."
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
@@ -58,8 +58,10 @@ function configure_security {
     log "INFO" "Disabling unnecessary services..."
     chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true; systemctl disable dnsmasq || true"
     
-    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
-    rm -f "$TARGET_DIR/root/.bash_history" || true
+    if [ -n "$TARGET_DIR" ]; then
+        find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
+        rm -f "$TARGET_DIR/root/.bash_history"
+    fi
     
     _umount "$TARGET_DIR"
     
