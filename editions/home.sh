@@ -96,12 +96,6 @@ function configure_home {
         "xpra-"
         "termit-"
         "python3-azure-"
-        "llvm-15-dev-"
-        "llvm-14-dev-"
-        "libboost1.74-dev-"
-        "awscli-"
-        "llvm-14-"
-        "llvm-15-"
         "mingw-w64-"
     )
 
