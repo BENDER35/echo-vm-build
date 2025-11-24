@@ -205,8 +205,18 @@ function create_image {
             echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
 
             log "INFO" "Installing GRUB..."
-            chroot "$TEMP" bash -c "grub-install"
-            chroot "$TEMP" bash -c "grub-install --removable" || error_exit "Unable to install GRUB"
+
+            local GRUB_TARGET=""
+            if [ "$ARCH" == "amd64" ]; then
+                GRUB_TARGET="x86_64-efi"
+            elif [ "$ARCH" == "arm64" ]; then
+                GRUB_TARGET="arm64-efi"
+            else
+                error_exit "Unsupported architecture for GRUB: $ARCH"
+            fi
+
+            chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET"
+            chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" || error_exit "Unable to install GRUB for $ARCH"
             # Always regenerate initramfs and update GRUB config
             chroot "$TEMP" bash -c "update-initramfs -u" || error_exit "Error updating initramfs..."
             chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
