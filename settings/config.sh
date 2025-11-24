@@ -4,7 +4,7 @@
 
 VERSION="7.0"
 CODENAME="echo"
-MIRROR="deb.parrotsec.io/parrot"
+MIRROR="deb.parrot.sh/parrot"
 BACKPORTS="${CODENAME}-backports"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")
