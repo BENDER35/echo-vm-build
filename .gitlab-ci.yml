@@ -83,77 +83,77 @@ variables:
 #     FORMAT: vdi
 #     VARIANT: gnome
 
-# amd64-kde-qcow2:
-#   extends: .build
-#   stage: home
-#   variables:
-#     EDITION: home
-#     ARCH: amd64
-#     FORMAT: qcow2
-#     VARIANT: kde
-
-# amd64-kde-ova:
-#   extends: .build
-#   stage: home
-#   variables:
-#     EDITION: home
-#     ARCH: amd64
-#     FORMAT: ova
-#     VARIANT: kde
-
-# amd64-kde-vmdk:
-#   extends: .build
-#   stage: home
-#   variables:
-#     EDITION: home
-#     ARCH: amd64
-#     FORMAT: vmdk
-#     VARIANT: kde
-
-# amd64-kde-vdi:
-#   extends: .build
-#   stage: home
-#   variables:
-#     EDITION: home
-#     ARCH: amd64
-#     FORMAT: vdi
-#     VARIANT: kde
-
-home-amd64-mate-qcow2:
+home-amd64-kde-qcow2:
   extends: .build
   stage: home
   variables:
     EDITION: home
     ARCH: amd64
     FORMAT: qcow2
-    VARIANT: mate
+    VARIANT: kde
 
-home-amd64-mate-ova:
+home-amd64-kde-ova:
   extends: .build
   stage: home
   variables:
     EDITION: home
     ARCH: amd64
     FORMAT: ova
-    VARIANT: mate
+    VARIANT: kde
 
-home-amd64-mate-vmdk:
+home-amd64-kde-vmdk:
   extends: .build
   stage: home
   variables:
     EDITION: home
     ARCH: amd64
     FORMAT: vmdk
-    VARIANT: mate
+    VARIANT: kde
 
-home-amd64-mate-vdi:
+home-amd64-kde-vdi:
   extends: .build
   stage: home
   variables:
     EDITION: home
     ARCH: amd64
     FORMAT: vdi
-    VARIANT: mate
+    VARIANT: kde
+
+# home-amd64-mate-qcow2:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: qcow2
+#     VARIANT: mate
+
+# home-amd64-mate-ova:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: ova
+#     VARIANT: mate
+
+# home-amd64-mate-vmdk:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: vmdk
+#     VARIANT: mate
+
+# home-amd64-mate-vdi:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: vdi
+#     VARIANT: mate
 
 # home-arm64-mate-utm:
 #   extends: .build
@@ -164,41 +164,41 @@ home-amd64-mate-vdi:
 #     FORMAT: utm
 #     VARIANT: mate
 
-security-amd64-mate-qcow2:
-  extends: .build
-  stage: security
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: qcow2
-    VARIANT: mate
+# security-amd64-mate-qcow2:
+#   extends: .build
+#   stage: security
+#   variables:
+#     EDITION: security
+#     ARCH: amd64
+#     FORMAT: qcow2
+#     VARIANT: mate
 
-security-amd64-mate-ova:
-  extends: .build
-  stage: security
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: ova
-    VARIANT: mate
+# security-amd64-mate-ova:
+#   extends: .build
+#   stage: security
+#   variables:
+#     EDITION: security
+#     ARCH: amd64
+#     FORMAT: ova
+#     VARIANT: mate
 
-security-amd64-mate-vmdk:
-  extends: .build
-  stage: security
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: vmdk
-    VARIANT: mate
+# security-amd64-mate-vmdk:
+#   extends: .build
+#   stage: security
+#   variables:
+#     EDITION: security
+#     ARCH: amd64
+#     FORMAT: vmdk
+#     VARIANT: mate
 
-security-amd64-mate-vdi:
-  extends: .build
-  stage: security
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: vdi
-    VARIANT: mate
+# security-amd64-mate-vdi:
+#   extends: .build
+#   stage: security
+#   variables:
+#     EDITION: security
+#     ARCH: amd64
+#     FORMAT: vdi
+#     VARIANT: mate
 
 # security-arm64-mate-utm:
 #   extends: .build
