@@ -348,10 +348,9 @@ function create_image {
             
             UTM_DIR="$OUTPUT_FILE.utm"
             mkdir -p "$UTM_DIR"
-
             mkdir -p "$UTM_DIR/Data"
             
-            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-$EDITION-arm64.qcow2" || \
+            cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2" || \
                 error_exit "Unable to copy qcow2 image to UTM package"
                 
             # This creates an empty 64MB EFI vars file to use as NVRAM for QEMU.
@@ -414,7 +413,7 @@ function create_image {
 			<key>Identifier</key>
 			<string>$DISK_UUID</string>
 			<key>ImageName</key>
-			<string>Parrot-$EDITION-$VERSION_$ARCH.qcow2</string>
+			<string>Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2</string>
 			<key>ImageType</key>
 			<string>Disk</string>
 			<key>Interface</key>
@@ -432,7 +431,7 @@ function create_image {
 		<key>IconCustom</key>
 		<false/>
 		<key>Name</key>
-		<string>ParrotOS $VERSION $EDITION Edition</string>
+		<string>ParrotOS ${VERSION} ${EDITION} Edition</string>
 		<key>UUID</key>
 		<string>$VM_UUID</string>
 	</dict>
