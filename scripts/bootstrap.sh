@@ -20,7 +20,7 @@ function bootstrap {
     debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
                 --include=gnupg2,nano,base-files,qemu-user-static \
                 --exclude=parrot-core,debian-archive-keyring \
-                "$CODENAME" "$TARGET_DIR" https://deb.parrot.sh/direct/parrot/
+                "$CODENAME" "$TARGET_DIR" https://${MIRROR}
     
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"

@@ -17,15 +17,15 @@ function configure_home {
     
     log "INFO" "Installing X11 packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
-        log "WARNING" "Error during the installation of X11 packages"
+        error_exit "Unable to install X11 packages"
     
     log "INFO" "Installing the kernel and GRUB..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH grub-efi-$ARCH" || \
-        log "WARNING" "Error during the kernel installation"
+        error_exit "Error during the kernel installation"
     
     log "INFO" "Installing system packages..."
     chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged" || \
-        log "WARNING" "Error during the installation of system packages"
+        error_exit "Error during the installation of system packages"
     
     log "INFO" "Installing system utilities..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify" || \
@@ -37,7 +37,7 @@ function configure_home {
         log "WARNING" "Error during the installation of virtualization drivers"
     
     log "INFO" "Installing packages from backports..."
-    chroot "$TARGET_DIR" bash -c "apt -y -t lory-backports install parrot-meta-privacy" || \
+    chroot "$TARGET_DIR" bash -c "apt -y -t ${BACKPORTS} install parrot-meta-privacy" || \
         log "WARNING" "Error during the installation of backports packages (non-critical)"
 
     INSTALL_PACKAGES=(
@@ -96,20 +96,14 @@ function configure_home {
         "xpra-"
         "termit-"
         "python3-azure-"
-        "llvm-15-dev-"
-        "llvm-14-dev-"
-        "libboost1.74-dev-"
-        "awscli-"
-        "llvm-14-"
-        "llvm-15-"
         "mingw-w64-"
     )
 
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${REMOVE_PACKAGES[*]}"
     
-    log "INFO" "Installing desktop environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t lory-backports install $ALL_PACKAGES" || \
-        log "WARNING" "Error during the installation of the desktop environment"
+    log "INFO" "Installing Desktop Environment and development tools..."
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t ${BACKPORTS} install $ALL_PACKAGES" || \
+        error_exit "Unable to install the Desktop Environment"
     
     # Update the menu launchers to ensure all shortcuts are properly configured
     log "INFO" "Updating menu launchers..."
@@ -120,25 +114,28 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
     
     log "INFO" "Final package upgrade..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t lory-backports" || \
-        log "WARNING" "Error during the package update"
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t ${BACKPORTS}" || \
+        log "WARNING" "Can't perform the packages update"
     
     # IMPORTANT: Clean up the system by removing unnecessary packages and cleaning the cache
-    log "INFO" "Cleaning the system..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean" || \
-        log "WARNING" "Error during system cleanup"
+        error_exit "Error during system cleanup"
    
     log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true"
+    chroot "$TARGET_DIR" bash -c '
+        for service in postgres gsad redis-server xrdp opensnitch ssh; do
+            systemctl disable "$service" || true
+        done
+        ' || log "WARNING" "Error disabling services"
     
     log "INFO" "Updating initramfs..."
     chroot "$TARGET_DIR" bash -c "update-initramfs -u" || \
-        log "WARNING" "Error updating initramfs"
+        error_exit "Error updating initramfs"
     
     # Create a new user with a predefined password "parrot"
     log "INFO" "Creating user..."
     chroot "$TARGET_DIR" bash -c "useradd -m -s /bin/bash -p \"\$(openssl passwd parrot)\" user" || \
-        log "WARNING" "Error creating user"
+        error_exit "Could not create 'user'"
     
     echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > "$TARGET_DIR/home/user/Desktop/password.txt"
     
@@ -157,9 +154,11 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
     
     # Remove Python cache directories and bash history to clean up the system
-    [ -n "$TARGET_DIR" ] && find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
-    rm -f "$TARGET_DIR/root/.bash_history" || true
-    
+    if [ -n "$TARGET_DIR" ]; then
+        find "$TARGET_DIR" -type d -name '__pycache__' -delete 2>/dev/null || true
+        rm -f "$TARGET_DIR/root/.bash_history"
+    fi
+
     _umount "$TARGET_DIR"
     
     log "SUCCESS" "Home Edition configuration completed!"

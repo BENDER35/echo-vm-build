@@ -4,10 +4,11 @@
 # It includes customizable parameters for version, codename, editions, 
 # architectures, image formats, size, and compression.
 
+set -euo pipefail
+
 # Default values for the script.
 source ./settings/config.sh
 
-# Utilities.
 source ./scripts/logging.sh
 source ./scripts/exit_handler.sh
 source ./scripts/mount_utils.sh
@@ -42,8 +43,8 @@ function show_usage {
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 6.3 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 6.3 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 --version 7.0 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 7.0 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
@@ -204,8 +205,18 @@ function create_image {
             echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
 
             log "INFO" "Installing GRUB..."
-            chroot "$TEMP" bash -c "grub-install"
-            chroot "$TEMP" bash -c "grub-install --removable" || error_exit "Unable to install GRUB"
+
+            local GRUB_TARGET=""
+            if [ "$ARCH" == "amd64" ]; then
+                GRUB_TARGET="x86_64-efi"
+            elif [ "$ARCH" == "arm64" ]; then
+                GRUB_TARGET="arm64-efi"
+            else
+                error_exit "Unsupported architecture for GRUB: $ARCH"
+            fi
+
+            chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET"
+            chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" || error_exit "Unable to install GRUB for $ARCH"
             # Always regenerate initramfs and update GRUB config
             chroot "$TEMP" bash -c "update-initramfs -u" || error_exit "Error updating initramfs..."
             chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
