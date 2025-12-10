@@ -85,6 +85,7 @@ function configure_home {
         "plasma-discover-"
         "plasma-discover-common-"
         "qttools5-dev-tools-"
+        "qml6-module-org-kde-connect-"
         "seclists-"
         "tex-*-"
         "tex-gyre-"
