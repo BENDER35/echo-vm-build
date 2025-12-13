@@ -103,9 +103,11 @@ function configure_home {
 
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${REMOVE_PACKAGES[*]}"
     
-    log "INFO" "Installing Desktop Environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install $ALL_PACKAGES" || \
-        error_exit "Unable to install the Desktop Environment"
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${INSTALL_PACKAGES[*]}" \
+        || error_exit "Unable to install the Desktop Environment: parrot-desktop-${VARIANT}"
+
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${REMOVE_PACKAGES[*]}" \
+        || log "WARNING" "Can't remove unwanted packages: ${REMOVE_PACKAGES[*]}"
     
     # Update the menu launchers to ensure all shortcuts are properly configured
     log "INFO" "Updating menu launchers..."

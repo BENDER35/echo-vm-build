@@ -33,9 +33,11 @@ function configure_security {
         "mingw-w64-"
     )
     
-    log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix ${REMOVE_PACKAGES[*]}" || \
-        error_exit "Error during the installation of security tools"
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix" \
+        || error_exit "Error during the installation of security tools"
+
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${REMOVE_PACKAGES[*]}" \
+        || log "WARNING" "Can't remove unwanted packages: ${REMOVE_PACKAGES[*]}"
     
     log "INFO" "Configuring the login manager..."
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
