@@ -12,7 +12,6 @@ variables:
   S3_BUCKET: "parrot-release-artifacts"
   SIZE: 64G
   VERSION: 7.0
-  CODENAME: "echo"
 
 # Base template configuration for all build jobs
 .setup:
@@ -39,7 +38,6 @@ variables:
   script:
     - chmod +x build.sh
     - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
-
 .deploy:
   timeout: 1d
   after_script:
