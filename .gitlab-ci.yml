@@ -47,6 +47,84 @@ variables:
     - echo "Uploading artifacts to $S3_BUCKET/"
     - rclone copy images/ deploy:$S3_BUCKET/ --verbose --contimeout=6h --timeout=6h
 
+home-amd64-kde-qcow2:
+  extends: .build
+  stage: home
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: qcow2
+    VARIANT: kde
+
+home-amd64-kde-ova:
+  extends: .build
+  stage: home
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: ova
+    VARIANT: kde
+
+home-amd64-kde-vmdk:
+  extends: .build
+  stage: home
+  needs: ["home-amd64-kde-qcow2"]
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: vmdk
+    VARIANT: kde
+
+home-amd64-kde-vdi:
+  extends: .build
+  stage: home
+  needs: ["home-amd64-kde-ova"]
+  variables:
+    EDITION: home
+    ARCH: amd64
+    FORMAT: vdi
+    VARIANT: kde
+
+security-amd64-kde-qcow2:
+  extends: .build
+  stage: security
+  needs: ["home-amd64-kde-vmdk"]
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: qcow2
+    VARIANT: kde
+
+security-amd64-kde-ova:
+  extends: .build
+  stage: security
+  needs: ["home-amd64-kde-vdi"]
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: ova
+    VARIANT: kde
+
+security-amd64-kde-vmdk:
+  extends: .build
+  stage: security
+  needs: ["security-amd64-kde-qcow2"]
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vmdk
+    VARIANT: kde
+
+security-amd64-kde-vdi:
+  extends: .build
+  stage: security
+  needs: ["security-amd64-kde-ova"]
+  variables:
+    EDITION: security
+    ARCH: amd64
+    FORMAT: vdi
+    VARIANT: kde
+
 # amd64-gnome-qcow2:
 #   extends: .build
 #   stage: home
@@ -83,41 +161,41 @@ variables:
 #     FORMAT: vdi
 #     VARIANT: gnome
 
-home-amd64-kde-qcow2:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: qcow2
-    VARIANT: kde
+# home-amd64-kde-qcow2:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: qcow2
+#     VARIANT: kde
 
-home-amd64-kde-ova:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: ova
-    VARIANT: kde
+# home-amd64-kde-ova:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: ova
+#     VARIANT: kde
 
-home-amd64-kde-vmdk:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: vmdk
-    VARIANT: kde
+# home-amd64-kde-vmdk:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: vmdk
+#     VARIANT: kde
 
-home-amd64-kde-vdi:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: vdi
-    VARIANT: kde
+# home-amd64-kde-vdi:
+#   extends: .build
+#   stage: home
+#   variables:
+#     EDITION: home
+#     ARCH: amd64
+#     FORMAT: vdi
+#     VARIANT: kde
 
 # home-amd64-mate-qcow2:
 #   extends: .build
