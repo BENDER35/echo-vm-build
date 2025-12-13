@@ -36,9 +36,10 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
         log "WARNING" "Error during the installation of virtualization drivers"
     
-    log "INFO" "Installing packages from backports..."
-    chroot "$TARGET_DIR" bash -c "apt -y -t ${BACKPORTS} install parrot-meta-privacy" || \
-        log "WARNING" "Error during the installation of backports packages (non-critical)"
+    log "INFO" "Installing parrot-meta-privacy..."
+    # Eventually add -t ${BACKPORTS}
+    chroot "$TARGET_DIR" bash -c "apt -y install parrot-meta-privacy" || \
+        log "WARNING" "Error during the installation of parrot-meta-privacy"
 
     INSTALL_PACKAGES=(
         "parrot-meta-devel"
@@ -103,7 +104,7 @@ function configure_home {
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${REMOVE_PACKAGES[*]}"
     
     log "INFO" "Installing Desktop Environment and development tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y -t ${BACKPORTS} install $ALL_PACKAGES" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install $ALL_PACKAGES" || \
         error_exit "Unable to install the Desktop Environment"
     
     # Update the menu launchers to ensure all shortcuts are properly configured
@@ -115,7 +116,7 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
     
     log "INFO" "Final package upgrade..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade -t ${BACKPORTS}" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade" || \
         log "WARNING" "Can't perform the packages update"
     
     # IMPORTANT: Clean up the system by removing unnecessary packages and cleaning the cache
