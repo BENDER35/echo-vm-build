@@ -128,6 +128,12 @@ function configure_home {
             systemctl disable "$service" || true
         done
         ' || log "WARNING" "Error disabling services"
+
+    # Workaround for virtualbox-dkms bug where it creates a directory instead of a file
+    if [ -d "$TARGET_DIR/etc/modprobe.d/virtualbox-dkms.conf" ]; then
+        log "WARNING" "Removing invalid directory /etc/modprobe.d/virtualbox-dkms.conf"
+        rm -rf "$TARGET_DIR/etc/modprobe.d/virtualbox-dkms.conf"
+    fi
     
     log "INFO" "Updating initramfs..."
     chroot "$TARGET_DIR" bash -c "update-initramfs -u" || \
