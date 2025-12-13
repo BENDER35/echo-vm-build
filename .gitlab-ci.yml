@@ -11,7 +11,7 @@ variables:
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
   SIZE: 64G
-  VERSION: 6.4
+  VERSION: 7.0
 
 # Base template configuration for all build jobs
 .setup:
