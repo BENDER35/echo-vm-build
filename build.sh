@@ -644,7 +644,6 @@ function main {
                             bootstrap "$ARCH" "home" "$CODENAME" "$VARIANT"
                             configure_home "$ARCH" "home" "$VARIANT"
                         fi
-                        bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
                         configure_security "$ARCH" "$EDITION" "$VARIANT"
                         ;;
                     *)
