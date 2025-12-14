@@ -34,7 +34,7 @@ variables:
   timeout: 1d
   extends: 
     - .setup
-    - .deploy
+    # - .deploy
   script:
     - chmod +x build.sh
     - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
