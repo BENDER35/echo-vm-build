@@ -55,6 +55,7 @@ variables:
 home-amd64-kde-qcow2:
   extends: .build
   stage: home
+  needs: []
   variables:
     EDITION: home
     ARCH: amd64
@@ -64,6 +65,7 @@ home-amd64-kde-qcow2:
 home-amd64-kde-ova:
   extends: .build
   stage: home
+  needs: ["home-amd64-kde-qcow2"]
   variables:
     EDITION: home
     ARCH: amd64
@@ -103,7 +105,7 @@ security-amd64-kde-qcow2:
 security-amd64-kde-ova:
   extends: .build
   stage: security
-  needs: ["home-amd64-kde-vdi"]
+  needs: ["security-amd64-kde-qcow2"]
   variables:
     EDITION: security
     ARCH: amd64
@@ -130,21 +132,22 @@ security-amd64-kde-vdi:
     FORMAT: vdi
     VARIANT: kde
 
-home-arm64-kde-utm:
-  extends: .build
-  stage: home
-  variables:
-    EDITION: home
-    ARCH: arm64
-    FORMAT: utm
-    VARIANT: kde
+# home-arm64-kde-utm:
+#   extends: .build
+#   stage: home
+#   needs: []
+#   variables:
+#     EDITION: home
+#     ARCH: arm64
+#     FORMAT: utm
+#     VARIANT: kde
 
-security-arm64-kde-utm:
-  extends: .build
-  stage: security
-  needs: ["home-arm64-kde-utm"]
-  variables:
-    EDITION: security
-    ARCH: arm64
-    FORMAT: utm
-    VARIANT: kde
+# security-arm64-kde-utm:
+#   extends: .build
+#   stage: security
+#   needs: ["home-arm64-kde-utm"]
+#   variables:
+#     EDITION: security
+#     ARCH: arm64
+#     FORMAT: utm
+#     VARIANT: kde
