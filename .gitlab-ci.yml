@@ -125,6 +125,25 @@ security-amd64-kde-vdi:
     FORMAT: vdi
     VARIANT: kde
 
+home-arm64-kde-utm:
+  extends: .build
+  stage: home
+  variables:
+    EDITION: home
+    ARCH: arm64
+    FORMAT: utm
+    VARIANT: kde
+
+security-arm64-kde-utm:
+  extends: .build
+  stage: security
+  needs: ["home-arm64-kde-utm"]
+  variables:
+    EDITION: security
+    ARCH: arm64
+    FORMAT: utm
+    VARIANT: kde
+
 # amd64-gnome-qcow2:
 #   extends: .build
 #   stage: home
