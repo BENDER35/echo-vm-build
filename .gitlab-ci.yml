@@ -26,10 +26,11 @@ variables:
     wget -O- https://www.virtualbox.org/download/oracle_vbox_2016.asc | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg
     echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list
     apt-get update
+    wget http://ftp.debian.org/debian/pool/main/libv/libvpx/libvpx7_1.12.0-1+deb12u3_amd64.deb
+    apt-get install -y ./libvpx7_*.deb
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
-      xz-utils fdisk btrfs-progs dosfstools uuid-runtime
-    apt-get install virtualbox-7.0
+      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0
     ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
     echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
