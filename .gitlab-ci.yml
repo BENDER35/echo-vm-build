@@ -23,8 +23,8 @@ variables:
   before_script: |
     apt-get update
     apt-get install -y wget gnupg2 lsb-release curl
-    wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | apt-key add -
-    echo "deb [arch=amd64] https://download.virtualbox.org/virtualbox/debian trixie contrib" > /etc/apt/sources.list.d/virtualbox.list
+    wget -O- https://www.virtualbox.org/download/oracle_vbox_2016.asc | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list
     apt-get update
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
@@ -37,7 +37,6 @@ variables:
   timeout: 1d
   extends: 
     - .setup
-    # - .deploy
   script:
     - chmod +x build.sh
     - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
