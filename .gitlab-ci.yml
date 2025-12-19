@@ -22,10 +22,13 @@ variables:
     - docker-privileged
   before_script: |
     apt-get update
+    apt-get install -y wget gnupg2 lsb-release curl
+    wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | apt-key add -
+    echo "deb [arch=amd64] https://download.virtualbox.org/virtualbox/debian trixie contrib" > /etc/apt/sources.list.d/virtualbox.list
+    apt-get update
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
-      xz-utils fdisk btrfs-progs dosfstools uuid-runtime \
-      virtualbox virtualbox-qt virtualbox-dkms
+      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0
     ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
     echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
