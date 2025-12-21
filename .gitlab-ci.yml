@@ -127,23 +127,3 @@ security-amd64-kde-vdi:
     ARCH: amd64
     FORMAT: vdi
     VARIANT: kde
-
-# home-arm64-kde-utm:
-#   extends: .build
-#   stage: home
-#   needs: []
-#   variables:
-#     EDITION: home
-#     ARCH: arm64
-#     FORMAT: utm
-#     VARIANT: kde
-
-# security-arm64-kde-utm:
-#   extends: .build
-#   stage: security
-#   needs: ["home-arm64-kde-utm"]
-#   variables:
-#     EDITION: security
-#     ARCH: arm64
-#     FORMAT: utm
-#     VARIANT: kde
