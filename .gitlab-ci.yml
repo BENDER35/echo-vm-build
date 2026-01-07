@@ -10,8 +10,7 @@ variables:
   DEBIAN_FRONTEND: "noninteractive"
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
-  SIZE: 64G
-  VERSION: 7.0
+  CI_OUTDIR: "images"
 
 # Base template configuration for all build jobs
 .setup:
@@ -41,7 +40,7 @@ variables:
     - .setup
   script:
     - chmod +x build.sh
-    - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --size $SIZE --variant $VARIANT
+    - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --variant $VARIANT
     - apt-get update && apt-get install -y rclone gettext-base
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
@@ -50,7 +49,7 @@ variables:
   artifacts:
     name: "$CI_JOB_NAME-$CI_COMMIT_SHORT_SHA"
     paths:
-      - images/
+      - $CI_OUTDIR/ 
     expire_in: 2 days
     when: always
 
