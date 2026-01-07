@@ -58,8 +58,15 @@ function create_image {
     local VARIANT=$6
     local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
 
-    # Example: Parrot-Home-MATE-6.4_amd64
-    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION-${VARIANT}-${VERSION}_$ARCH"
+    # Determine if we need to include the DE name in the filename.
+    # If the user requested only one DE (length of array is 1), we omit it.
+    local VARIANT_SUFFIX="-${VARIANT}"
+    if [ "${#VARIANTS[@]}" -eq 1 ]; then
+        VARIANT_SUFFIX=""
+    fi
+
+    # Example: Parrot-Home-KDE-7.0_amd64 or Parrot-Security-7.0_amd64
+    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
     local TEMP=$(mktemp -d)
     
     log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}-${VARIANT}..."
