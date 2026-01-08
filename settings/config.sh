@@ -12,5 +12,5 @@ DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")
 IMAGE_FORMATS=("qcow2" "vmdk" "vdi" "ova" "utm") # List of supported image formats
 DEFAULT_IMAGE_FORMATS=("qcow2")
 DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 32G, 64G, 128G, etc...)
-COMPRESS=true
+COMPRESS=false
 OUTPUT_DIR="images" # Default directory where the created images will be stored
