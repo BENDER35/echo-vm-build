@@ -29,6 +29,7 @@ variables:
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
       xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0 qemu-user-static binfmt-support
+    update-binfmts --enable
     ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
     echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
