@@ -62,7 +62,7 @@ function configure_home {
         "firefox-esr"
     )
 
-    REMOVE_PACKAGES=(
+    IGNORE_PACKAGES=(
         "chromium-"
         "mate-user-guide-"
         "pocketsphinx-en-us-"
@@ -101,15 +101,14 @@ function configure_home {
         "mingw-w64-"
     )
 
-    ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${REMOVE_PACKAGES[*]}"
+    ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${IGNORE_PACKAGES[*]}"
     
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${INSTALL_PACKAGES[*]}" \
         || error_exit "Unable to install the Desktop Environment: parrot-desktop-${VARIANT}"
 
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${REMOVE_PACKAGES[*]}" \
-        || log "WARNING" "Can't remove unwanted packages: ${REMOVE_PACKAGES[*]}"
+    # chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
+    #     || log "WARNING" "Can't remove unwanted packages: ${IGNORE_PACKAGES[*]}"
     
-    # Update the menu launchers to ensure all shortcuts are properly configured
     log "INFO" "Updating menu launchers..."
     chroot "$TARGET_DIR" bash -c "/usr/share/parrot-menu/update-launchers" || \
         log "WARNING" "Error updating menu launchers"
