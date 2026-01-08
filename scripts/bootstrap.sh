@@ -17,25 +17,10 @@ function bootstrap {
         rm -rf "$TARGET_DIR" || error_exit "Unable to remove the directory $TARGET_DIR"
     fi
     
-    if [ "$HOST_ARCH" != "$ARCH" ] && [ "$ARCH" == "arm64" ]; then
-        log "INFO" "Cross-building using --foreign"
-        
-        debootstrap --verbose --foreign --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
-                    --include=gnupg2,nano,base-files \
-                    --exclude=parrot-core,debian-archive-keyring \
-                    "$CODENAME" "$TARGET_DIR" https://${MIRROR}
-                    
-        log "INFO" "Trying to copy qemu-aarch64-static to the target..."
-        cp /usr/bin/qemu-aarch64-static "$TARGET_DIR/usr/bin/"
-        
-        chroot "$TARGET_DIR" /debootstrap/debootstrap --second-stage
-        
-    else
-        debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
-                    --include=gnupg2,nano,base-files \
-                    --exclude=parrot-core,debian-archive-keyring \
-                    "$CODENAME" "$TARGET_DIR" https://${MIRROR}
-    fi
+    debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
+                --include=gnupg2,nano,base-files \
+                --exclude=parrot-core,debian-archive-keyring \
+                "$CODENAME" "$TARGET_DIR" https://${MIRROR}
     
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"
