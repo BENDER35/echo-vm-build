@@ -28,7 +28,7 @@ variables:
     apt-get install -y ./libvpx7_*.deb
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
-      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0
+      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0 qemu-user-static binfmt-support
     ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
     echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
     echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
@@ -54,6 +54,16 @@ home-amd64-kde-qcow2:
     EDITION: home
     ARCH: amd64
     FORMAT: qcow2
+    VARIANT: kde
+
+home-arm64-kde-utm:
+  extends: .build
+  stage: home
+  needs: []
+  variables:
+    EDITION: home
+    ARCH: arm64
+    FORMAT: utm
     VARIANT: kde
 
 home-amd64-kde-ova:
