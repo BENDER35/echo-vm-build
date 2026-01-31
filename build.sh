@@ -43,8 +43,8 @@ function show_usage {
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 7.0 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 7.0 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 --version 7.1 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 7.1 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
@@ -65,7 +65,7 @@ function create_image {
         VARIANT_SUFFIX=""
     fi
 
-    # Example: Parrot-Home-KDE-7.0_amd64 or Parrot-Security-7.0_amd64
+    # Example: Parrot-Home-KDE-7.1_amd64 or Parrot-Security-7.1_amd64
     local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
     local TEMP=$(mktemp -d)
     

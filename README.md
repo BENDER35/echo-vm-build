@@ -30,7 +30,7 @@ For Windows or MacOS, you can create them by using Docker. Please check the [Doc
 # Build Example
 
 ```
-$ ./build.sh --version 7.0 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk
+$ ./build.sh --version 7.1 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk
 ```
 
 Some options can be changed, please look at [settings/config.sh](./settings/config.sh).
@@ -41,7 +41,7 @@ Some options can be changed, please look at [settings/config.sh](./settings/conf
   Show this help message.
 
 - **`-v, --version VERSION`**  
-  Specify the version (default: 7.0).
+  Specify the version (default: 7.1).
 
 - **`-e, --editions EDITIONS`**  
   Specify the editions to create.  
