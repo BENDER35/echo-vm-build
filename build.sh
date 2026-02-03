@@ -22,6 +22,40 @@ source ./scripts/check_dependencies.sh
 source ./editions/home.sh
 source ./editions/security.sh
 
+# Global variables to track resources for cleanup
+TEMP=""
+LOOPDEV=""
+
+function cleanup {
+    local EXIT_CODE=$?
+    if [ $EXIT_CODE -ne 0 ]; then
+        log "WARNING" "Script exited with error $EXIT_CODE. Performing emergency cleanup..."
+    fi
+
+    if [ -n "$TEMP" ] && [ -d "$TEMP" ]; then
+        log "INFO" "Cleaning up mount points in $TEMP..."
+        # Try to unmount everything under $TEMP
+        _umount "$TEMP" || true
+        
+        # Check for specific partitions that might be mounted separately
+        if mountpoint -q "$TEMP/boot/efi" 2>/dev/null; then umount -l "$TEMP/boot/efi" || true; fi
+        if mountpoint -q "$TEMP/home" 2>/dev/null; then umount -l "$TEMP/home" || true; fi
+        if mountpoint -q "$TEMP" 2>/dev/null; then umount -l "$TEMP" || true; fi
+        
+        rm -rf "$TEMP"
+        TEMP=""
+    fi
+
+    if [ -n "$LOOPDEV" ]; then
+        log "INFO" "Cleaning up loop device $LOOPDEV..."
+        kpartx -d "$LOOPDEV" 2>/dev/null || true
+        losetup -d "$LOOPDEV" 2>/dev/null || true
+        LOOPDEV=""
+    fi
+}
+
+trap cleanup EXIT INT TERM
+
 function show_usage {
     echo "Usage: $0 [OPTIONS]"
     echo ""
@@ -67,7 +101,7 @@ function create_image {
 
     # Example: Parrot-Home-KDE-7.1_amd64 or Parrot-Security-7.1_amd64
     local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
-    local TEMP=$(mktemp -d)
+    TEMP=$(mktemp -d)
     
     log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}-${VARIANT}..."
     log "INFO" "Directory: $TARGET_DIR"
@@ -113,6 +147,7 @@ function create_image {
             #   force the kernel to scan the partition table 
             #   of a newly created loop device
             LOOPDEV=$(losetup --show --find --partscan "$OUTPUT_FILE.raw") || {
+                LOOPDEV=""
                 log "ERROR" "Failed to attach loop device. Checking loop module status..."
                 # But is the loop module loaded? 
                 # If something goes wrong, we should stop this program 
@@ -242,6 +277,7 @@ function create_image {
 
             log "INFO" "Detaching loop devices..."
             losetup -d "$LOOPDEV" || error_exit "Error detaching loop device"
+            LOOPDEV=""
             sleep 2
 
             # If the script has not terminated early, 
@@ -545,6 +581,7 @@ EOF
     esac
     
     rm -rf "$TEMP"
+    TEMP=""
 }
 
 function main {
