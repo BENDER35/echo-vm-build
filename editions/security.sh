@@ -31,6 +31,12 @@ function configure_security {
         "python3-azure-"
         "awscli-"
         "mingw-w64-"
+        "libwine-"
+        "shellter-"
+        "sqldict-"
+        "azure-cli-"
+        "firmware-qcom-"
+        "awscli-"
     )
     
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix ${IGNORE_PACKAGES[*]}" \
