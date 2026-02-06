@@ -91,8 +91,6 @@ function configure_home {
         "shellter-"
         "sqldict-"
         "azure-cli-"
-        "llvm-18-dev-"
-        "firmware-qcom-"
         "awscli-"
         "seclists-"
         "tex-*-"

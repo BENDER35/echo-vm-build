@@ -35,7 +35,6 @@ function configure_security {
         "shellter-"
         "sqldict-"
         "azure-cli-"
-        "firmware-qcom-"
         "awscli-"
     )
     
