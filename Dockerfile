@@ -3,13 +3,23 @@
 # docker run --privileged -v /path/to/echo/images:/echo/images echo-vm -e security -a amd64 -f qcow2 -s 32G
 # See build.sh for more options
 
-FROM --platform=linux/amd64 parrotsec/security:latest
+FROM --platform=linux/amd64 parrotsec/core:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
-RUN parrot-upgrade
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
+    wget \
+    gnupg2 \
+    lsb-release \
+    curl
 
-RUN apt-get update && apt-get install -y \
+RUN wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg && \
+    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list
+
+RUN apt-get update && \
+    wget http://ftp.debian.org/debian/pool/main/libv/libvpx/libvpx7_1.12.0-1+deb12u4_amd64.deb && \
+    apt-get install -y ./libvpx7_*.deb && \
+    apt-get install -y --no-install-recommends \
     debootstrap \
     rsync \
     qemu-utils \
@@ -24,15 +34,13 @@ RUN apt-get update && apt-get install -y \
     kmod \
     lsof \
     util-linux \
-    gnupg2 \
-    curl \
     coreutils \
     parted \
     tar \
     kpartx \
-    --no-install-recommends virtualbox \
+    virtualbox-7.0 \
     && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && rm -rf /var/lib/apt/lists/* ./libvpx7_*.deb
 
 WORKDIR /echo
 
