@@ -5,7 +5,14 @@ function compress_images {
     local ARCH=$1
     local EDITION=$2
     local VERSION=$3
-    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION-${VERSION}_$ARCH"
+    local VARIANT=$4
+
+    local VARIANT_SUFFIX="-${VARIANT}"
+    if [ "${#VARIANTS[@]}" -eq 1 ]; then
+        VARIANT_SUFFIX=""
+    fi
+
+    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
     
     if [ "$COMPRESS" = true ]; then
         for FORMAT in "${IMAGE_FORMATS[@]}"; do
