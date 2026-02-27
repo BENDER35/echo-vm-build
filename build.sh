@@ -22,9 +22,9 @@ source ./scripts/check_dependencies.sh
 source ./editions/home.sh
 source ./editions/security.sh
 
-# Global variables to track resources for cleanup
-TEMP=""
-LOOPDEV=""
+# Global variables for the trap cleanup (will be set as needed)
+TEMP_GLOBAL=""
+LOOPDEV_GLOBAL=""
 
 function cleanup {
     local EXIT_CODE=$?
@@ -32,25 +32,25 @@ function cleanup {
         log "WARNING" "Script exited with error $EXIT_CODE. Performing emergency cleanup..."
     fi
 
-    if [ -n "$TEMP" ] && [ -d "$TEMP" ]; then
-        log "INFO" "Cleaning up mount points in $TEMP..."
-        # Try to unmount everything under $TEMP
-        _umount "$TEMP" || true
+    if [ -n "$TEMP_GLOBAL" ] && [ -d "$TEMP_GLOBAL" ]; then
+        log "INFO" "Cleaning up mount points in $TEMP_GLOBAL..."
+        # Try to unmount everything under $TEMP_GLOBAL
+        _umount "$TEMP_GLOBAL" || true
         
         # Check for specific partitions that might be mounted separately
-        if mountpoint -q "$TEMP/boot/efi" 2>/dev/null; then umount -l "$TEMP/boot/efi" || true; fi
-        if mountpoint -q "$TEMP/home" 2>/dev/null; then umount -l "$TEMP/home" || true; fi
-        if mountpoint -q "$TEMP" 2>/dev/null; then umount -l "$TEMP" || true; fi
+        if mountpoint -q "$TEMP_GLOBAL/boot/efi" 2>/dev/null; then umount -l "$TEMP_GLOBAL/boot/efi" || true; fi
+        if mountpoint -q "$TEMP_GLOBAL/home" 2>/dev/null; then umount -l "$TEMP_GLOBAL/home" || true; fi
+        if mountpoint -q "$TEMP_GLOBAL" 2>/dev/null; then umount -l "$TEMP_GLOBAL" || true; fi
         
-        rm -rf "$TEMP"
-        TEMP=""
+        rm -rf "$TEMP_GLOBAL"
+        TEMP_GLOBAL=""
     fi
 
-    if [ -n "$LOOPDEV" ]; then
-        log "INFO" "Cleaning up loop device $LOOPDEV..."
-        kpartx -d "$LOOPDEV" 2>/dev/null || true
-        losetup -d "$LOOPDEV" 2>/dev/null || true
-        LOOPDEV=""
+    if [ -n "$LOOPDEV_GLOBAL" ]; then
+        log "INFO" "Cleaning up loop device $LOOPDEV_GLOBAL..."
+        kpartx -d "$LOOPDEV_GLOBAL" 2>/dev/null || true
+        losetup -d "$LOOPDEV_GLOBAL" 2>/dev/null || true
+        LOOPDEV_GLOBAL=""
     fi
 }
 
@@ -99,12 +99,19 @@ function create_image {
         VARIANT_SUFFIX=""
     fi
 
-    # Example: Parrot-Home-KDE-7.1_amd64 or Parrot-Security-7.1_amd64
-    local OUTPUT_FILE="$OUTPUT_DIR/Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
-    TEMP=$(mktemp -d)
+    # Example: Parrot-Home-KDE-7.1_amd64
+    local BASE_NAME="Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
+    
+    # Use a local directory for building, NOT the mounted volume.
+    local LOCAL_BUILD_DIR="/tmp/build_workspace"
+    mkdir -p "$LOCAL_BUILD_DIR"
+    local OUTPUT_FILE="$LOCAL_BUILD_DIR/$BASE_NAME"
+    
+    TEMP_GLOBAL=$(mktemp -d)
+    local TEMP="$TEMP_GLOBAL"
     
     log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}-${VARIANT}..."
-    log "INFO" "Directory: $TARGET_DIR"
+    log "INFO" "Internal Workspace: $LOCAL_BUILD_DIR"
     
     if [ ! -d "$TARGET_DIR" ]; then
         error_exit "Directory $TARGET_DIR not found"
@@ -155,6 +162,7 @@ function create_image {
                 # ...otherwise we cannot perform any operation on it.
                 error_exit "Unable to attach raw image"
             }
+            LOOPDEV_GLOBAL="$LOOPDEV"
 
             # Short pause to allow the system to recognise the loop device.
             sleep 1
@@ -238,13 +246,16 @@ function create_image {
             _mount "$TEMP" # Check ./mount_utils.sh
 
             log "INFO" "Creating /etc/fstab..."
-            # The guest OS should recognize the three mount points (EFI, / and /home) through _/etc/fstab_
-            #
-            # We obtain the UUID of the desired partition with *blkid* 
-            # in order to mount it reliably and independently of the device name.
-            echo "$(blkid | grep $(basename "$PART1") | cut -d' ' -f2) /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
-            echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) / btrfs subvol=@,autodefrag,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
-            echo "$(blkid | grep $(basename "$PART2") | cut -d' ' -f2) /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
+            local UUID_PART1=$(blkid -s UUID -o value "$PART1")
+            local UUID_PART2=$(blkid -s UUID -o value "$PART2")
+            
+            if [ -z "$UUID_PART1" ] || [ -z "$UUID_PART2" ]; then
+                error_exit "Failed to retrieve UUIDs for partitions"
+            fi
+
+            echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
+            echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
+            echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
 
             log "INFO" "Installing GRUB..."
 
@@ -264,10 +275,11 @@ function create_image {
             chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
 
             _umount "$TEMP"
-
-            umount "$TEMP/boot/efi" || error_exit "Error unmounting /boot/efi"
-            umount "$TEMP/home" || error_exit "Error unmounting /home"
-            umount "$TEMP" || error_exit "Error unmounting $TEMP"
+            umount "$TEMP/boot/efi" || true
+            umount "$TEMP/home" || true
+            umount "$TEMP" || true
+            
+            sync # Force flush of all writes before detaching
             sleep 2
 
             log "INFO" "Removing partition mappings..."
@@ -278,6 +290,9 @@ function create_image {
             log "INFO" "Detaching loop devices..."
             losetup -d "$LOOPDEV" || error_exit "Error detaching loop device"
             LOOPDEV=""
+            LOOPDEV_GLOBAL="" # Clear global after local cleanup
+            
+            sync
             sleep 2
 
             # If the script has not terminated early, 
@@ -293,28 +308,34 @@ function create_image {
 
             # There is no need to keep our raw image.
             rm -f "$OUTPUT_FILE.raw"
+            
+            log "INFO" "Moving final qcow2 to output directory..."
+            cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" || error_exit "Failed to copy image to output volume"
 
-            log "SUCCESS" "qcow2 image created successfully: $OUTPUT_FILE.qcow2"
+            log "SUCCESS" "qcow2 image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.qcow2")"
             ;;
             
         "vmdk"|"vdi")
-            if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
-                log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT"
+            if [ ! -f "$OUTPUT_FILE.qcow2" ] || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
+                log "WARNING" "qcow2 file not found or invalid. Creating qcow2 image first..."
+                ( create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT" )
             fi
 
             log "INFO" "Converting image from qcow2 to $FORMAT..."
             qemu-img convert -f qcow2 -O "$FORMAT" "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.$FORMAT" || \
                 error_exit "Unable to convert image from qcow2 to $FORMAT"
 
-            log "SUCCESS" "$FORMAT image created successfully: $OUTPUT_FILE.$FORMAT"
+            log "INFO" "Moving final $FORMAT to output directory..."
+            cp "$OUTPUT_FILE.$FORMAT" "$OUTPUT_DIR/" || error_exit "Failed to copy $FORMAT image to output volume"
+
+            log "SUCCESS" "$FORMAT image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.$FORMAT")"
             ;;
             
         "ova")
             # Create the vmdk image if it does not exist already.
-            if [ ! -f "$OUTPUT_FILE.vmdk" ]; then
-                log "WARNING" "vmdk file not found. Creating vmdk image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "vmdk" "$SIZE" "$VARIANT"
+            if [ ! -f "$OUTPUT_FILE.vmdk" ] || [ "$(stat -c%s "$OUTPUT_FILE.vmdk" 2>/dev/null || echo 0)" -lt 1000000 ]; then
+                log "WARNING" "vmdk file not found or invalid. Creating vmdk image first..."
+                ( create_image "$ARCH" "$EDITION" "$VERSION" "vmdk" "$SIZE" "$VARIANT" )
             fi
             
             log "INFO" "Creating OVA image..."
@@ -377,14 +398,17 @@ function create_image {
             
             VBoxManage unregistervm "$VM_NAME" --delete || log "WARNING" "Unable to remove temporary virtual machine"
             
-            log "SUCCESS" "OVA image created successfully: $OUTPUT_FILE.ova"
+            log "INFO" "Moving final OVA to output directory..."
+            cp "$OUTPUT_FILE.ova" "$OUTPUT_DIR/" || error_exit "Failed to copy OVA image to output volume"
+
+            log "SUCCESS" "OVA image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.ova")"
             ;;
             
         "utm")
 
-            if [ ! -f "$OUTPUT_FILE.qcow2" ]; then
-                log "WARNING" "qcow2 file not found. Creating qcow2 image first..."
-                create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT"
+            if [ ! -f "$OUTPUT_FILE.qcow2" ] || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
+                log "WARNING" "qcow2 file not found or invalid. Creating qcow2 image first..."
+                ( create_image "$ARCH" "$EDITION" "$VERSION" "qcow2" "$SIZE" "$VARIANT" )
             fi
             
             log "INFO" "Creating UTM package..."
@@ -571,8 +595,11 @@ EOF
             log "INFO" "Creating UTM archive..."
             tar -czf "$OUTPUT_FILE.utm.tar.gz" -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" || \
                 error_exit "Unable to create UTM archive"
+            
+            log "INFO" "Moving final UTM package to output directory..."
+            cp "$OUTPUT_FILE.utm.tar.gz" "$OUTPUT_DIR/" || error_exit "Failed to copy UTM package to output volume"
                 
-            log "SUCCESS" "UTM package created successfully: $OUTPUT_FILE.utm.tar.gz"
+            log "SUCCESS" "UTM package created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.utm.tar.gz")"
             ;;
             
         *)
@@ -675,20 +702,31 @@ function main {
     for VARIANT in "${VARIANTS[@]}"; do
         for ARCH in "${ARCHS[@]}"; do
             for EDITION in "${EDITIONS[@]}"; do
+                local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
                 log "INFO" "Starting build for $EDITION-$ARCH ($VARIANT)"
                 
                 case $EDITION in
                     "home")
-                        bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
-                        configure_home "$ARCH" "$EDITION" "$VARIANT"
+                        if [ ! -d "$TARGET_DIR" ]; then
+                            bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
+                            configure_home "$ARCH" "$EDITION" "$VARIANT"
+                        else
+                            log "INFO" "Directory $TARGET_DIR already exists, skipping bootstrap and configuration."
+                        fi
                         ;;
                     "security")
                         # If the Home Edition for this variant doesn't exist, create it first
                         if [ ! -d "home-$ARCH-$VARIANT" ]; then
+                            log "INFO" "Base Home Edition not found, building it first..."
                             bootstrap "$ARCH" "home" "$CODENAME" "$VARIANT"
                             configure_home "$ARCH" "home" "$VARIANT"
                         fi
-                        configure_security "$ARCH" "$EDITION" "$VARIANT"
+                        
+                        if [ ! -d "$TARGET_DIR" ]; then
+                            configure_security "$ARCH" "$EDITION" "$VARIANT"
+                        else
+                            log "INFO" "Directory $TARGET_DIR already exists, skipping configuration."
+                        fi
                         ;;
                     *)
                         error_exit "Unsupported edition: $EDITION"
@@ -708,7 +746,7 @@ function main {
         done
     done
     
-    log "SUCCESS" "All images have been built successfully!"
+    log "SUCCESS" "All images have been built"
 }
 
 main "$@"
