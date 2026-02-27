@@ -609,6 +609,7 @@ EOF
     
     rm -rf "$TEMP"
     TEMP=""
+    TEMP_GLOBAL=""
 }
 
 function main {
