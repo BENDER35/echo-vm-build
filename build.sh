@@ -103,11 +103,11 @@ function create_image {
     local BASE_NAME="Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
     
     # Use a local directory for building, NOT the mounted volume.
-    local LOCAL_BUILD_DIR="/tmp/build_workspace"
+    local LOCAL_BUILD_DIR=".build/workspace"
     mkdir -p "$LOCAL_BUILD_DIR"
     local OUTPUT_FILE="$LOCAL_BUILD_DIR/$BASE_NAME"
     
-    TEMP_GLOBAL=$(mktemp -d)
+    TEMP_GLOBAL=$(mktemp -d -p ".build")
     local TEMP="$TEMP_GLOBAL"
     
     log "INFO" "Creating $FORMAT image for ${EDITION}-${ARCH}-${VARIANT}..."
