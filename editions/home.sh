@@ -159,7 +159,7 @@ function configure_home {
     
     # Add the user to various system groups for necessary permissions
     log "INFO" "Adding user to appropriate groups..."
-    chroot "$TARGET_DIR" bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do adduser user $group || true; done'
+    chroot "$TARGET_DIR" bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do getent group $group >/dev/null && adduser user $group || true; done'
     
     log "INFO" "Configuring autologin..."
     chroot "$TARGET_DIR" bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"

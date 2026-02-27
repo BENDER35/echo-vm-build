@@ -8,9 +8,9 @@ function _mount {
     mkdir -p "$1/proc" "$1/sys" "$1/dev" "$1/run" "$1/tmp" "$1/var/tmp"
     
     # Mount various pseudo-filesystems to provide required system information
-    mount --make-slave -t proc proc "$1/proc/" || error_exit "Unable to mount proc"
-    mount --make-slave -t sysfs sysfs "$1/sys/" || error_exit "Unable to mount sysfs"
-    mount --make-slave -t devtmpfs dev "$1/dev/" || error_exit "Unable to mount devtmpfs"
+    mount --bind /proc "$1/proc/" || error_exit "Unable to mount proc"
+    mount --bind /sys "$1/sys/" || error_exit "Unable to mount sysfs"
+    mount --bind /dev "$1/dev/" || error_exit "Unable to mount dev"
     
     # Ensure that the 'pts' directory exists before mounting devpts
     mkdir -p "$1/dev/pts/"
@@ -21,7 +21,7 @@ function _mount {
     mount --make-slave -t tmpfs tmpfs "$1/tmp/" || error_exit "Unable to mount tmpfs (tmp)"
     mount --make-slave -t tmpfs tmpfs "$1/var/tmp/" || error_exit "Unable to mount tmpfs (var/tmp)"
     
-    log "SUCCESS" "Directories mounted successfully"
+    log "SUCCESS" "Directories mounted"
 }
 
 function _umount {
@@ -49,5 +49,5 @@ function _umount {
         fuser -k -9 "$1" 2>/dev/null || true
     fi
     
-    log "SUCCESS" "Directories unmounted successfully"
+    log "SUCCESS" "Directories unmounted"
 }
