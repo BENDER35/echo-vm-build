@@ -17,7 +17,7 @@ function compress_images {
             if [ -f "$OUTPUT_FILE.$FORMAT" ]; then
                 log "INFO" "Compressing the $FORMAT image..."
                 xz -T0 -v "$OUTPUT_FILE.$FORMAT"
-                log "SUCCESS" "Image successfully compressed: $OUTPUT_FILE.$FORMAT.xz"
+                log "SUCCESS" "Image compressed: $OUTPUT_FILE.$FORMAT.xz"
             fi
         done
     fi
