@@ -246,6 +246,7 @@ function create_image {
             _mount "$TEMP" # Check ./mount_utils.sh
 
             log "INFO" "Creating /etc/fstab..."
+            mkdir -p "$TEMP/etc"
             local UUID_PART1=$(blkid -s UUID -o value "$PART1")
             local UUID_PART2=$(blkid -s UUID -o value "$PART2")
             
