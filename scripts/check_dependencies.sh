@@ -3,11 +3,11 @@
 function check_dependencies {
     log "INFO" "Checking dependencies..."
     
-    # TODO: we need a check for uuid-runtime package
-    local REQUIRED_COMMANDS=("debootstrap" "chroot" "rsync" "qemu-utils" "xz" "kpartx" "btrfs-progs")
+    # We can check either the command name or the debian package name
+    local REQUIRED_DEPS=("debootstrap" "chroot" "rsync" "qemu-utils" "xz-utils" "kpartx" "btrfs-progs" "uuid-runtime")
     
-    for CMD in "${REQUIRED_COMMANDS[@]}"; do
-        check_command "$CMD"
+    for DEP in "${REQUIRED_DEPS[@]}"; do
+        check_command "$DEP"
     done
     
     log "SUCCESS" "All dependencies are satisfied"
