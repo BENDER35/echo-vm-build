@@ -74,6 +74,7 @@ function show_usage {
     echo "                            Note: 'utm' format is specifically for UTM on macOS"
     echo "  -s, --size SIZE           Specify the image size (default: $DEFAULT_IMAGE_SIZE)"
     echo "  -o, --output DIR          Specify the output directory (default: $OUTPUT_DIR)"
+    echo "  -w, --workdir DIR         Specify the working directory for chroots"
     echo "  -n, --no-compress         Do not compress the final images"
     echo ""
     echo "Examples:"
@@ -90,7 +91,8 @@ function create_image {
     local FORMAT=$4
     local SIZE=$5
     local VARIANT=$6
-    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
+    local WORKDIR="${WORKDIR:-.}"
+    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
 
     # Determine if we need to include the DE name in the filename.
     # If the user requested only one DE (length of array is 1), we omit it.
@@ -624,6 +626,7 @@ function main {
     ARCHS=("${DEFAULT_ARCHS[@]}")
     FORMATS=("${DEFAULT_IMAGE_FORMATS[@]}")
     IMAGE_SIZE="$DEFAULT_IMAGE_SIZE"
+    WORKDIR=""
     
     while [[ $# -gt 0 ]]; do
         case $1 in
@@ -663,6 +666,10 @@ function main {
                 OUTPUT_DIR="$2"
                 shift 2
                 ;;
+            -w|--workdir)
+                WORKDIR="$2"
+                shift 2
+                ;;
             -n|--no-compress)
                 COMPRESS=false
                 shift
@@ -697,6 +704,20 @@ function main {
         fi
     done
     
+    if [ -z "$WORKDIR" ]; then
+        WORKDIR="."
+        # Auto-detect nodev or noexec on current directory
+        if ! mknod ".test-dev-null" c 1 3 2>/dev/null; then
+            log "WARNING" "Current directory does not support mknod (likely mounted with nodev)."
+            log "WARNING" "Falling back to /var/tmp/echo-vm-build for workspace..."
+            WORKDIR="/var/tmp/echo-vm-build"
+            mkdir -p "$WORKDIR"
+        else
+            rm -f ".test-dev-null"
+        fi
+    fi
+    export WORKDIR
+
     check_dependencies
     
     mkdir -p "$OUTPUT_DIR"
@@ -704,7 +725,7 @@ function main {
     for VARIANT in "${VARIANTS[@]}"; do
         for ARCH in "${ARCHS[@]}"; do
             for EDITION in "${EDITIONS[@]}"; do
-                local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
+                local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
                 log "INFO" "Starting build for $EDITION-$ARCH ($VARIANT)"
                 
                 case $EDITION in
@@ -718,7 +739,7 @@ function main {
                         ;;
                     "security")
                         # If the Home Edition for this variant doesn't exist, create it first
-                        if [ ! -d "home-$ARCH-$VARIANT" ]; then
+                        if [ ! -d "${WORKDIR}/home-$ARCH-$VARIANT" ]; then
                             log "INFO" "Base Home Edition not found, building it first..."
                             bootstrap "$ARCH" "home" "$CODENAME" "$VARIANT"
                             configure_home "$ARCH" "home" "$VARIANT"

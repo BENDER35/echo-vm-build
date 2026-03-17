@@ -9,7 +9,8 @@ function configure_home {
     local ARCH=$1
     local EDITION=$2
     local VARIANT=$3
-    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
+    local WORKDIR="${WORKDIR:-.}"
+    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
     
     log "INFO" "Configuring Home Edition for ${ARCH} (${VARIANT})..."
     

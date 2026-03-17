@@ -6,7 +6,8 @@ function bootstrap {
     local EDITION=$2
     local CODENAME=$3
     local VARIANT=$4
-    local TARGET_DIR="${EDITION}-${ARCH}-${VARIANT}"
+    local WORKDIR="${WORKDIR:-.}"
+    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
     
     local HOST_ARCH=$(dpkg --print-architecture)
     
