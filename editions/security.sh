@@ -7,12 +7,8 @@ source ./scripts/mount_utils.sh
 source ./scripts/bootstrap.sh
 
 function configure_security {
-    local ARCH=$1
-    local EDITION=$2
-    local VARIANT=$3
-    local WORKDIR="${WORKDIR:-.}"
+    source ./scripts/include/build_vars.sh "$@"
     local HOME_DIR="${WORKDIR}/home-$ARCH-$VARIANT"
-    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
     
     log "INFO" "Configuring Security Edition for ${ARCH} (${VARIANT})..."
     

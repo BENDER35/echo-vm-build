@@ -6,11 +6,7 @@ source ./scripts/mount_utils.sh
 source ./scripts/bootstrap.sh
 
 function configure_home {
-    local ARCH=$1
-    local EDITION=$2
-    local VARIANT=$3
-    local WORKDIR="${WORKDIR:-.}"
-    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
+    source ./scripts/include/build_vars.sh "$@"
     
     log "INFO" "Configuring Home Edition for ${ARCH} (${VARIANT})..."
     

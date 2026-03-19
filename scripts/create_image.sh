@@ -6,24 +6,7 @@ source ./scripts/builders/ova.sh
 source ./scripts/builders/utm.sh
 
 function create_image {
-    local ARCH=$1
-    local EDITION=$2
-    local VERSION=$3
-    local FORMAT=$4
-    local SIZE=$5
-    local VARIANT=$6
-    local WORKDIR="${WORKDIR:-.}"
-    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
-
-    # Determine if we need to include the DE name in the filename.
-    # If the user requested only one DE (length of array is 1), we omit it.
-    local VARIANT_SUFFIX="-${VARIANT}"
-    if [ "${#VARIANTS[@]}" -eq 1 ]; then
-        VARIANT_SUFFIX=""
-    fi
-
-    # Example: Parrot-Home-KDE-7.1_amd64
-    local BASE_NAME="Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
+    source ./scripts/include/image_vars.sh "$@"
     
     # Use a local directory for building, NOT the mounted volume.
     local LOCAL_BUILD_DIR=".build/workspace"
@@ -48,19 +31,19 @@ function create_image {
     # all the necessary changes have been made.
     case $FORMAT in
         "qcow2")
-            build_qcow2 "$ARCH" "$EDITION" "$VERSION" "$SIZE" "$VARIANT" "$OUTPUT_FILE" "$TARGET_DIR" "$TEMP"
+            build_qcow2
             ;;
             
         "vmdk"|"vdi")
-            build_vmdk "$ARCH" "$EDITION" "$VERSION" "$SIZE" "$VARIANT" "$FORMAT" "$OUTPUT_FILE"
+            build_vmdk
             ;;
             
         "ova")
-            build_ova "$ARCH" "$EDITION" "$VERSION" "$SIZE" "$VARIANT" "$OUTPUT_FILE"
+            build_ova
             ;;
             
         "utm")
-            build_utm "$ARCH" "$EDITION" "$VERSION" "$SIZE" "$VARIANT" "$OUTPUT_FILE"
+            build_utm
             ;;
             
         *)

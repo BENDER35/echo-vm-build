@@ -1,17 +1,10 @@
 #!/bin/bash
 
 function build_ova {
-    local ARCH=$1
-    local EDITION=$2
-    local VERSION=$3
-    local SIZE=$4
-    local VARIANT=$5
-    local OUTPUT_FILE=$6
-
     # Create the vmdk image if it does not exist already.
     if [ ! -f "$OUTPUT_FILE.vmdk" ] || [ "$(stat -c%s "$OUTPUT_FILE.vmdk" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "vmdk file not found or invalid. Creating vmdk image first..."
-        ( create_image "$ARCH" "$EDITION" "$VERSION" "vmdk" "$SIZE" "$VARIANT" )
+        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "vmdk" "$SIZE" )
     fi
     
     log "INFO" "Creating OVA image..."
@@ -19,7 +12,7 @@ function build_ova {
     # Ensure that VBoxManage (VirtualBox) is installed as it is required for OVA export
     check_command "VBoxManage"
     
-    VM_NAME="Parrot-$EDITION-${VARIANT}-${VERSION}_$ARCH"
+    VM_NAME="$BASE_NAME"
     
     # Unregister and delete the temporary VM if it already exists
     VBoxManage unregistervm "$VM_NAME" --delete >/dev/null 2>&1 || true

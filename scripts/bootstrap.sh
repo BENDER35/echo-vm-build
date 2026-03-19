@@ -2,12 +2,8 @@
 # Initialize the base system using debootstrap
 
 function bootstrap {
-    local ARCH=$1
-    local EDITION=$2
-    local CODENAME=$3
-    local VARIANT=$4
-    local WORKDIR="${WORKDIR:-.}"
-    local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
+    source ./scripts/include/build_vars.sh "$1" "$2" "$3"
+    local CODENAME=$4
     
     local HOST_ARCH=$(dpkg --print-architecture)
     

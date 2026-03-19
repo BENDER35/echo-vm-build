@@ -1,15 +1,6 @@
 #!/bin/bash
 
 function build_qcow2 {
-    local ARCH=$1
-    local EDITION=$2
-    local VERSION=$3
-    local SIZE=$4
-    local VARIANT=$5
-    local OUTPUT_FILE=$6
-    local TARGET_DIR=$7
-    local TEMP=$8
-
     # The (very) first step would be to create the qcow2 image,
     # with a certain size (32 GB or 64 GB by default).
     log "INFO" "Creating QEMU qcow2 image..."

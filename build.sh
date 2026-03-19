@@ -171,7 +171,7 @@ function main {
                 case $EDITION in
                     "home")
                         if [ ! -d "$TARGET_DIR" ]; then
-                            bootstrap "$ARCH" "$EDITION" "$CODENAME" "$VARIANT"
+                            bootstrap "$ARCH" "$EDITION" "$VARIANT" "$CODENAME"
                             configure_home "$ARCH" "$EDITION" "$VARIANT"
                         else
                             log "INFO" "Directory $TARGET_DIR already exists, skipping bootstrap and configuration."
@@ -181,7 +181,7 @@ function main {
                         # If the Home Edition for this variant doesn't exist, create it first
                         if [ ! -d "${WORKDIR}/home-$ARCH-$VARIANT" ]; then
                             log "INFO" "Base Home Edition not found, building it first..."
-                            bootstrap "$ARCH" "home" "$CODENAME" "$VARIANT"
+                            bootstrap "$ARCH" "home" "$VARIANT" "$CODENAME"
                             configure_home "$ARCH" "home" "$VARIANT"
                         fi
                         
@@ -197,11 +197,11 @@ function main {
                 esac
 
                 for FORMAT in "${FORMATS[@]}"; do
-                    create_image "$ARCH" "$EDITION" "$VERSION" "$FORMAT" "$IMAGE_SIZE" "$VARIANT"
+                    create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "$FORMAT" "$IMAGE_SIZE"
                 done
 
                 if [ "$COMPRESS" = true ]; then
-                    compress_images "$ARCH" "$EDITION" "$VERSION" "$VARIANT"
+                    compress_images "$ARCH" "$EDITION" "$VARIANT" "$VERSION"
                 fi
 
                 log "SUCCESS" "Build for $EDITION-$ARCH ($VARIANT) completed!"
