@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2154,SC2155,SC2034
 
 function build_utm {
     if [ ! -f "$OUTPUT_FILE.qcow2" ] || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then

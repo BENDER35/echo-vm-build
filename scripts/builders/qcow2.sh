@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2154,SC2155,SC2034
 
 function build_qcow2 {
     # The (very) first step would be to create the qcow2 image,

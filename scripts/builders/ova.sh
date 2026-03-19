@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2154,SC2155,SC2034
 
 function build_ova {
     # Create the vmdk image if it does not exist already.

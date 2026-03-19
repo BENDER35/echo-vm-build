@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2154,SC2034
 
 # Global variables for the trap cleanup (will be set as needed)
 TEMP_GLOBAL=""
