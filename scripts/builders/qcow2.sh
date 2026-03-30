@@ -133,8 +133,8 @@ function build_qcow2 {
     fi
 
     echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
-    echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
-    echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag 0 2" >> "$TEMP/etc/fstab"
+    echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
+    echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" >> "$TEMP/etc/fstab"
 
     log "INFO" "Installing GRUB..."
 

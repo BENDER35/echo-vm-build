@@ -5,7 +5,7 @@ function bootstrap {
     source ./scripts/include/build_vars.sh "$1" "$2" "$3"
     local CODENAME=$4
     
-    local HOST_ARCH=$(dpkg --print-architecture)
+    # local HOST_ARCH=$(dpkg --print-architecture)
     
     log "INFO" "Starting bootstrap for ${EDITION}-${ARCH}"
     
@@ -17,7 +17,7 @@ function bootstrap {
     debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
                 --include=gnupg2,nano,base-files \
                 --exclude=parrot-core,debian-archive-keyring \
-                "$CODENAME" "$TARGET_DIR" https://${MIRROR}
+                "$CODENAME" "$TARGET_DIR" https://"${MIRROR}"
     
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"
