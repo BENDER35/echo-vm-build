@@ -38,13 +38,23 @@ The build pipeline follows these steps:
 
 ## Project Structure
 
-```
+```text
 echo-vm-build/
 ├── build.sh                
 ├── settings/
 │   └── config.sh            # Default configuration values
 ├── scripts/
+│   ├── builders/            # Image format specific scripts
+│   │   ├── ova.sh
+│   │   ├── qcow2.sh
+│   │   ├── utm.sh
+│   │   └── vmdk.sh
+│   ├── include/             # Shared variables for build scripts
+│   │   ├── build_vars.sh
+│   │   └── image_vars.sh
 │   ├── bootstrap.sh        
+│   ├── cleanup.sh           # Cleanup procedures and unmounting
+│   ├── create_image.sh      # Core image orchestration logic
 │   ├── mount_utils.sh       # Mount/unmount helpers for chroot
 │   ├── check_dependencies.sh
 │   ├── check_command.sh     
