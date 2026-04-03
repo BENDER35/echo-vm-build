@@ -1,9 +1,10 @@
 # Example:
 # docker build -t echo-vm .
-# docker run --privileged -v /path/to/echo/images:/echo/images echo-vm -e security -a amd64 -f qcow2 -s 32G
+# docker run --rm -it --privileged -v "$(pwd)/images":/echo/images echo-vm -e home -d mate -a amd64 -f ova
 # See build.sh for more options
 
-FROM --platform=linux/amd64 parrotsec/core:latest
+ARG PLATFORM=linux/amd64
+FROM --platform=${PLATFORM} parrotsec/core:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -56,5 +57,3 @@ RUN mkdir -p /echo/images
 ENTRYPOINT ["/echo/build.sh"]
 
 CMD ["-e", "home", "-d", "kde", "-a", "amd64", "-f", "ova", "-s", "32G"]
-
-# docker run --rm -it --privileged -v "$(pwd)/images":/echo/images echo-vm -e home -d mate -a amd64 -f ova
