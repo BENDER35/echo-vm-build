@@ -117,8 +117,8 @@ function build_qcow2 {
     log "INFO" "Copying files to the system..."
     # Here we are *actually* copying the chroot files ($TARGET_DIR) into the image, 
     # excluding unnecessary pseudo filesystems (dev, proc, sys, run).
-    # -PahqXAH: progress, preserve attributes, extended attributes, acl, hard links, reduce output.
-    rsync -PahqXAH --numeric-ids --exclude=/dev --exclude=/proc --exclude=/sys --exclude=/run "$TARGET_DIR/" "$TEMP/" || \
+    # -PahqXH: progress, preserve attributes, extended attributes, hard links, reduce output.
+    rsync -PahqXH --numeric-ids --exclude=/dev --exclude=/proc --exclude=/sys --exclude=/run "$TARGET_DIR/" "$TEMP/" || \
         error_exit "Unable to copy files to the system"
 
     _mount "$TEMP" # Check ./mount_utils.sh
