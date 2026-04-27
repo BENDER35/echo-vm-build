@@ -10,6 +10,7 @@ variables:
   DEBIAN_FRONTEND: "noninteractive"
   DEBCONF_NONINTERACTIVE_SEEN: "true"
   S3_BUCKET: "parrot-release-artifacts"
+  VERSION: "7.2"
 
 # Base template configuration for all build jobs
 .setup:
@@ -42,7 +43,7 @@ variables:
     - .setup
   script:
     - chmod +x build.sh
-    - ./build.sh --editions $EDITION --archs $ARCH --formats $FORMAT --variant $VARIANT
+    - ./build.sh --version $VERSION --editions $EDITION --archs $ARCH --formats $FORMAT --variant $VARIANT
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"

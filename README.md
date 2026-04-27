@@ -118,10 +118,10 @@ For non-Linux systems, please use Docker. See [Docker Usage](#docker-usage) belo
 
 ```bash
 # Build a Home Edition qcow2 + vmdk for amd64 with GNOME
-sudo ./build.sh --version 7.1 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk
+sudo ./build.sh --version 7.2 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk
 
 # Build a Security Edition OVA for amd64 with KDE
-sudo ./build.sh -v 7.1 -e security -a amd64 -f ova -d kde
+sudo ./build.sh -v 7.2 -e security -a amd64 -f ova -d kde
 
 # Build both editions for arm64 in all formats
 sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
@@ -132,7 +132,7 @@ sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
 | Option | Description | Default |
 |---|---|---|
 | `-h`, `--help` | Show help message | — |
-| `-v`, `--version VERSION` | ParrotOS version | `7.1` |
+| `-v`, `--version VERSION` | ParrotOS version | `7.2` |
 | `-c`, `--codename CODENAME` | Release codename | `echo` |
 | `-e`, `--editions EDITIONS` | Comma-separated editions: `home`, `security` | `home,security` |
 | `-d`, `--variant VARIANT` | Desktop environment: `xfce`, `mate`, `gnome`, `kde` | `xfce,mate,gnome,kde` |
@@ -159,7 +159,7 @@ sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
 Default values can be adjusted in [`settings/config.sh`](./settings/config.sh):
 
 ```bash
-VERSION="7.1"                          # ParrotOS version
+VERSION="7.2"                          # ParrotOS version
 CODENAME="echo"                        # Release codename
 MIRROR="deb.parrot.sh/parrot"          # APT mirror
 DEFAULT_EDITIONS=("home" "security")   # Available editions
@@ -218,6 +218,7 @@ The project includes a [`.gitlab-ci.yml`](./.gitlab-ci.yml) pipeline that automa
 2. **Environment**: Runs on a `parrotsec/core` Docker image with `docker-privileged` runners.
 3. **Build matrix**: Currently configured for `amd64` + `kde` across all formats (qcow2, vmdk, vdi, ova).
 4. **Artifact upload**: Final images are uploaded to an S3-compatible bucket via `rclone`.
+5. **Versioning**: The pipeline uses a `VERSION` variable (defaulted to `7.2`) that can be overridden in the GitLab CI/CD settings or when running a manual pipeline.
 
 ### Pipeline flow
 
