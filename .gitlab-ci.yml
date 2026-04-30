@@ -47,84 +47,28 @@ variables:
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT" --verbose --contimeout=6h --timeout=6h
+    - rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT" --verbose --delete-empty-src-dirs --contimeout=6h --timeout=6h
+  after_script:
+    - rm -rf images/ ${EDITION}-${ARCH}-${VARIANT}/ /var/tmp/echo-vm-build/
 
-home-amd64-kde-qcow2:
+build-home:
   extends: .build
   stage: home
-  needs: []
+  parallel:
+    matrix:
+      - FORMAT: [qcow2, ova, vmdk, vdi]
   variables:
     EDITION: home
     ARCH: amd64
-    FORMAT: qcow2
     VARIANT: kde
 
-home-amd64-kde-ova:
-  extends: .build
-  stage: home
-  needs: ["home-amd64-kde-qcow2"]
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: ova
-    VARIANT: kde
-
-home-amd64-kde-vmdk:
-  extends: .build
-  stage: home
-  needs: ["home-amd64-kde-qcow2"]
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: vmdk
-    VARIANT: kde
-
-home-amd64-kde-vdi:
-  extends: .build
-  stage: home
-  needs: ["home-amd64-kde-ova"]
-  variables:
-    EDITION: home
-    ARCH: amd64
-    FORMAT: vdi
-    VARIANT: kde
-
-security-amd64-kde-qcow2:
+build-security:
   extends: .build
   stage: security
-  needs: ["home-amd64-kde-vmdk"]
+  parallel:
+    matrix:
+      - FORMAT: [qcow2, ova, vmdk, vdi]
   variables:
     EDITION: security
     ARCH: amd64
-    FORMAT: qcow2
-    VARIANT: kde
-
-security-amd64-kde-ova:
-  extends: .build
-  stage: security
-  needs: ["security-amd64-kde-qcow2"]
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: ova
-    VARIANT: kde
-
-security-amd64-kde-vmdk:
-  extends: .build
-  stage: security
-  needs: ["security-amd64-kde-qcow2"]
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: vmdk
-    VARIANT: kde
-
-security-amd64-kde-vdi:
-  extends: .build
-  stage: security
-  needs: ["security-amd64-kde-ova"]
-  variables:
-    EDITION: security
-    ARCH: amd64
-    FORMAT: vdi
     VARIANT: kde
