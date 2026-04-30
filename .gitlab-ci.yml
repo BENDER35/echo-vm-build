@@ -47,7 +47,7 @@ variables:
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone copy images/ deploy:$S3_BUCKET/ --include "*.$FORMAT" --verbose --contimeout=6h --timeout=6h
+    - rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT" --verbose --contimeout=6h --timeout=6h
 
 home-amd64-kde-qcow2:
   extends: .build
