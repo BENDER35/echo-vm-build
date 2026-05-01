@@ -2,13 +2,13 @@
 # shellcheck disable=SC2154,SC2155,SC2034
 
 function build_ova {
+    log "INFO" "Creating OVA image..."
+    
     # Create the vmdk image if it does not exist already.
     if [ ! -f "$OUTPUT_FILE.vmdk" ] || [ "$(stat -c%s "$OUTPUT_FILE.vmdk" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "vmdk file not found or invalid. Creating vmdk image first..."
         ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "vmdk" "$SIZE" )
     fi
-    
-    log "INFO" "Creating OVA image..."
     
     # Ensure that VBoxManage (VirtualBox) is installed as it is required for OVA export
     check_command "VBoxManage"
