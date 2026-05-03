@@ -21,4 +21,13 @@ function log {
     esac
     
     echo -e "${color}[$level]${NC} $message"
+    
+    if [ -n "${LOG_FILE:-}" ]; then
+        echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$level] $message" >> "$LOG_FILE"
+    fi
 }
+
+if [ -n "${LOG_FILE:-}" ]; then
+    touch "$LOG_FILE"
+    exec 2> >(tee -a "$LOG_FILE" >&2)
+fi

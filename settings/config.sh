@@ -14,3 +14,4 @@ DEFAULT_IMAGE_FORMATS=("qcow2")
 DEFAULT_IMAGE_SIZE="64G" # Default image size; can be adjusted as needed (e.g. 32G, 64G, 128G, etc...)
 COMPRESS=false
 OUTPUT_DIR="images" # Default directory where the created images will be stored
+LOG_FILE="build.log" # File where errors and logs will be saved
