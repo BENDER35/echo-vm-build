@@ -85,7 +85,6 @@ function configure_home {
         "qttools5-dev-tools-"
         # "qml6-module-org-kde-connect-"
         "libwine-"
-        "shellter-"
         "sqldict-"
         "azure-cli-"
         "awscli-"

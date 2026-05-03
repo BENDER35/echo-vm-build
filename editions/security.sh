@@ -29,7 +29,6 @@ function configure_security {
         "awscli-"
         "mingw-w64-"
         "libwine-"
-        "shellter-"
         "sqldict-"
         "azure-cli-"
         "awscli-"
