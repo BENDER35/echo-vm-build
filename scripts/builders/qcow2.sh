@@ -51,9 +51,15 @@ function build_qcow2 {
     # - 't', '1': and set the partition type to EFI.
     # - 'n', '2': the second partition extends to the end of the disk.
     # - 'p', 'w': show the partition table and save changes.
-    log "INFO" "Creating partitions..."
-    echo -e "g\nn\n1\n\n+512M\nt\n1\nn\n2\n\n\np\nw" | fdisk "$LOOPDEV" || \
-        error_exit "Unable to create new partitions"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        log "INFO" "Creating MBR partitions..."
+        echo -e "o\nn\np\n1\n\n+512M\nn\np\n2\n\n\na\n1\np\nw" | fdisk "$LOOPDEV" || \
+            error_exit "Unable to create new partitions"
+    else
+        log "INFO" "Creating GPT partitions..."
+        echo -e "g\nn\n1\n\n+512M\nt\n1\nn\n2\n\n\np\nw" | fdisk "$LOOPDEV" || \
+            error_exit "Unable to create new partitions"
+    fi
     # lsblk "$LOOPDEV" || true
 
     # Force the kernel to re-read the new partition table.
@@ -85,7 +91,11 @@ function build_qcow2 {
     PART2="/dev/mapper/${LOOPBASENAME}p2"
 
     log "INFO" "Creating filesystems..."
-    mkfs.fat -F 32 "$PART1" || error_exit "Unable to create FAT32 filesystem"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        mkfs.ext4 "$PART1" || error_exit "Unable to create ext4 filesystem"
+    else
+        mkfs.fat -F 32 "$PART1" || error_exit "Unable to create FAT32 filesystem"
+    fi
     # COW, snapshots, subvolumes and many other features.
     mkfs.btrfs -f "$PART2" || error_exit "Unable to create Btrfs filesystem"
 
@@ -109,8 +119,13 @@ function build_qcow2 {
     mount -o subvol=@home,autodefrag,compress=zstd:15 "$PART2" "$TEMP/home" || \
         error_exit "Unable to mount subvolume @home"
     
-    mkdir -p "$TEMP/boot/efi"
-    mount "$PART1" "$TEMP/boot/efi" || error_exit "Unable to mount EFI partition"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        mkdir -p "$TEMP/boot"
+        mount "$PART1" "$TEMP/boot" || error_exit "Unable to mount boot partition"
+    else
+        mkdir -p "$TEMP/boot/efi"
+        mount "$PART1" "$TEMP/boot/efi" || error_exit "Unable to mount EFI partition"
+    fi
 
     sleep 2
 
@@ -132,29 +147,43 @@ function build_qcow2 {
         error_exit "Failed to retrieve UUIDs for partitions"
     fi
 
-    echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        echo "UUID=$UUID_PART1 /boot ext4 defaults 0 2" > "$TEMP/etc/fstab"
+    else
+        echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
+    fi
     echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
     echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" >> "$TEMP/etc/fstab"
 
     log "INFO" "Installing GRUB..."
 
     local GRUB_TARGET=""
-    if [ "$ARCH" == "amd64" ]; then
-        GRUB_TARGET="x86_64-efi"
-    elif [ "$ARCH" == "arm64" ]; then
-        GRUB_TARGET="arm64-efi"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        GRUB_TARGET="i386-pc"
+        log "INFO" "Installing GRUB for BIOS..."
+        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET $LOOPDEV" || error_exit "Unable to install GRUB for BIOS"
     else
-        error_exit "Unsupported architecture for GRUB: $ARCH"
+        if [ "$ARCH" == "amd64" ]; then
+            GRUB_TARGET="x86_64-efi"
+        elif [ "$ARCH" == "arm64" ]; then
+            GRUB_TARGET="arm64-efi"
+        else
+            error_exit "Unsupported architecture for GRUB: $ARCH"
+        fi
+        log "INFO" "Installing GRUB for UEFI..."
+        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET"
+        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" || error_exit "Unable to install GRUB for $ARCH"
     fi
-
-    chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET"
-    chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" || error_exit "Unable to install GRUB for $ARCH"
     # Always regenerate initramfs and update GRUB config
     chroot "$TEMP" bash -c "update-initramfs -u" || error_exit "Error updating initramfs..."
     chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
 
     _umount "$TEMP"
-    umount "$TEMP/boot/efi" || true
+    if [ "$BOOT_MODE" == "bios" ]; then
+        umount "$TEMP/boot" || true
+    else
+        umount "$TEMP/boot/efi" || true
+    fi
     umount "$TEMP/home" || true
     umount "$TEMP" || true
     

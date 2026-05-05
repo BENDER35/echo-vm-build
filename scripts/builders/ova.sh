@@ -7,7 +7,7 @@ function build_ova {
     # Create the vmdk image if it does not exist already.
     if [ ! -f "$OUTPUT_FILE.vmdk" ] || [ "$(stat -c%s "$OUTPUT_FILE.vmdk" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "vmdk file not found or invalid. Creating vmdk image first..."
-        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "vmdk" "$SIZE" )
+        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "vmdk" "$SIZE" "$BOOT_MODE" )
     fi
     
     # Ensure that VBoxManage (VirtualBox) is installed as it is required for OVA export
@@ -30,7 +30,12 @@ function build_ova {
         VM_CPUS=4
     fi
     # Configure the virtual machine with necessary settings, do not forget to add the EFI firmware
-    VBoxManage modifyvm "$VM_NAME" --memory "$VM_MEMORY" --cpus "$VM_CPUS" --firmware efi --acpi on --boot1 disk || \
+    local FIRMWARE="efi"
+    if [ "$BOOT_MODE" == "bios" ]; then
+        FIRMWARE="bios"
+    fi
+
+    VBoxManage modifyvm "$VM_NAME" --memory "$VM_MEMORY" --cpus "$VM_CPUS" --firmware "$FIRMWARE" --acpi on --boot1 disk || \
         error_exit "Unable to configure the virtual machine"
 
     VBoxManage modifyvm "$VM_NAME" --icon-file ./assets/logo.png || \

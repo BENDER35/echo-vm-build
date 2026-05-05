@@ -6,7 +6,7 @@ function build_utm {
 	
     if [ ! -f "$OUTPUT_FILE.qcow2" ] || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "qcow2 file not found or invalid. Creating qcow2 image first..."
-        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "qcow2" "$SIZE" )
+        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "qcow2" "$SIZE" "$BOOT_MODE" )
     fi
     
     UTM_DIR="$OUTPUT_FILE.utm"

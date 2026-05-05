@@ -7,6 +7,7 @@ local VARIANT=$3
 local VERSION=$4
 local FORMAT=$5
 local SIZE=$6
+local BOOT_MODE=$7
 local WORKDIR="${WORKDIR:-.}"
 local TARGET_DIR="${WORKDIR}/${EDITION}-${ARCH}-${VARIANT}"
 
@@ -18,4 +19,4 @@ if [ -n "${VARIANTS+x}" ] && [ "${#VARIANTS[@]}" -eq 1 ]; then
 fi
 
 # Example Base Name: Parrot-Home-KDE-7.1_amd64
-local BASE_NAME="Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_$ARCH"
+local BASE_NAME="Parrot-$EDITION${VARIANT_SUFFIX}-${VERSION}_${ARCH}"

@@ -47,6 +47,7 @@ function show_usage {
     echo "  -o, --output DIR          Specify the output directory (default: $OUTPUT_DIR)"
     echo "  -w, --workdir DIR         Specify the working directory for chroots"
     echo "  -n, --no-compress         Do not compress the final images"
+    echo "  --bios                    Build images with Legacy BIOS instead of UEFI"
     echo ""
     echo "Examples:"
     echo "  $0 --version 7.1 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
@@ -67,6 +68,7 @@ function main {
     FORMATS=("${DEFAULT_IMAGE_FORMATS[@]}")
     IMAGE_SIZE="$DEFAULT_IMAGE_SIZE"
     WORKDIR=""
+    BOOT_MODE="$DEFAULT_BOOT_MODE"
     
     while [[ $# -gt 0 ]]; do
         case $1 in
@@ -112,6 +114,10 @@ function main {
                 ;;
             -n|--no-compress)
                 COMPRESS=false
+                shift
+                ;;
+            --bios)
+                BOOT_MODE="bios"
                 shift
                 ;;
             *)
@@ -197,7 +203,7 @@ function main {
                 esac
 
                 for FORMAT in "${FORMATS[@]}"; do
-                    create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "$FORMAT" "$IMAGE_SIZE"
+                    create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "$FORMAT" "$IMAGE_SIZE" "$BOOT_MODE"
                 done
 
                 if [ "$COMPRESS" = true ]; then
