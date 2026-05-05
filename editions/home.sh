@@ -60,6 +60,13 @@ function configure_home {
     )
 
     IGNORE_PACKAGES=(
+        "akregator-"
+        "konqueror-"
+        "kmail-"
+        "korganizer-"
+        "kross-"
+        "kup-backup-"
+        "kdeconnect-"
         "chromium-"
         "mate-user-guide-"
         "pocketsphinx-en-us-"
