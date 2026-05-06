@@ -17,7 +17,11 @@ function configure_home {
         error_exit "Unable to install X11 packages"
     
     log "INFO" "Installing the kernel and GRUB..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH grub-efi-$ARCH" || \
+    local GRUB_PKG="grub-efi-$ARCH"
+    if [[ "$BOOT_MODE" == "bios" && "$ARCH" == "amd64" ]]; then
+        GRUB_PKG="grub-pc"
+    fi
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH $GRUB_PKG" || \
         error_exit "Error during the kernel installation"
     
     log "INFO" "Installing system packages..."

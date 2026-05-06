@@ -1,4 +1,5 @@
 #!/bin/bash
+# shellcheck disable=SC2034
 # This file contains the default values for the script
 # and can be overridden by the user in the config file.
 

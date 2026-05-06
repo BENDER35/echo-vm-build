@@ -32,9 +32,10 @@ The build pipeline follows these steps:
 2. **Edition Configuration**: The chroot is configured according to the selected edition:
    - **Home**: Installs the desktop environment, system utilities, drivers for virtualized environments, privacy tools, and development packages.
    - **Security**: Copies the Home Edition as a base, then layers security and penetration testing tools on top.
-3. **Image Creation**: A raw **qcow2** disk image is created, partitioned (EFI + btrfs with `@` and `@home` subvolumes), and the chroot filesystem is copied into it. GRUB is installed and the image is converted to qcow2.
+3. **Image Creation**: A raw **qcow2** disk image is created and partitioned. Depending on the selected boot mode, it uses either **UEFI** (EFI + btrfs with `@` and `@home` subvolumes) or **Legacy BIOS**. GRUB is installed and the image is converted to qcow2.
 4. **Format Conversion**: The **qcow2** image is converted to additional formats as requested (**vmdk**, **vdi**, **ova**, **utm**).
-5. **Compression**: Final images are compressed with `xz` for distribution.
+5. **Compression**: Final images are compressed with `xz` for distribution (can be disabled).
+6. **Logging**: All build activities and errors are logged to the console and saved to a log file for debugging.
 
 ## Project Structure
 
@@ -48,7 +49,7 @@ echo-vm-build/
 │   │   ├── ova.sh
 │   │   ├── qcow2.sh
 │   │   ├── utm.sh
-│   │   └── vmdk.sh
+│   │   └── vmdk.sh              # Handles both vmdk and vdi conversions
 │   ├── include/             # Shared variables for build scripts
 │   │   ├── build_vars.sh
 │   │   └── image_vars.sh
@@ -120,6 +121,9 @@ For non-Linux systems, please use Docker. See [Docker Usage](#docker-usage) belo
 # Build a Home Edition qcow2 + vmdk for amd64 with GNOME
 sudo ./build.sh --version 7.2 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk
 
+# Build a Security Edition with Legacy BIOS
+sudo ./build.sh -e security -a amd64 -f qcow2 --bios
+
 # Build a Security Edition OVA for amd64 with KDE
 sudo ./build.sh -v 7.2 -e security -a amd64 -f ova -d kde
 
@@ -140,7 +144,9 @@ sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
 | `-f`, `--formats FORMATS` | Image formats: `qcow2`, `vmdk`, `vdi`, `ova`, `utm` | `qcow2` |
 | `-s`, `--size SIZE` | Disk image size | `64G` |
 | `-o`, `--output DIR` | Output directory for final images | `images` |
+| `-w`, `--workdir DIR` | Workspace directory for chroots | current dir |
 | `-n`, `--no-compress` | Skip xz compression of final images | *(compress by default)* |
+| `--bios` | Use Legacy BIOS instead of UEFI | *(UEFI by default)* |
 
 ## Output Formats
 
@@ -168,6 +174,8 @@ DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")  # Available DEs
 DEFAULT_IMAGE_SIZE="64G"               # Default disk size
 COMPRESS=false                         # Enable/disable xz compression
 OUTPUT_DIR="images"                    # Output directory
+LOG_FILE="build.log"                   # File for logs and errors
+DEFAULT_BOOT_MODE="uefi"               # Default boot mode (uefi/bios)
 ```
 
 ## Docker Usage

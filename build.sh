@@ -150,6 +150,10 @@ function main {
         fi
     done
     
+    if [[ "$BOOT_MODE" == "bios" && "$ARCHS" == *"arm64"* ]]; then
+        error_exit "BIOS boot mode is not supported on arm64 architecture"
+    fi
+    
     if [ -z "$WORKDIR" ]; then
         WORKDIR="."
         # Auto-detect nodev or noexec on current directory
@@ -178,7 +182,7 @@ function main {
                     "home")
                         if [ ! -d "$TARGET_DIR" ]; then
                             bootstrap "$ARCH" "$EDITION" "$VARIANT" "$CODENAME"
-                            configure_home "$ARCH" "$EDITION" "$VARIANT"
+                            configure_home "$ARCH" "$EDITION" "$VARIANT" "$BOOT_MODE"
                         else
                             log "INFO" "Directory $TARGET_DIR already exists, skipping bootstrap and configuration."
                         fi
@@ -188,11 +192,11 @@ function main {
                         if [ ! -d "${WORKDIR}/home-$ARCH-$VARIANT" ]; then
                             log "INFO" "Base Home Edition not found, building it first..."
                             bootstrap "$ARCH" "home" "$VARIANT" "$CODENAME"
-                            configure_home "$ARCH" "home" "$VARIANT"
+                            configure_home "$ARCH" "home" "$VARIANT" "$BOOT_MODE"
                         fi
                         
                         if [ ! -d "$TARGET_DIR" ]; then
-                            configure_security "$ARCH" "$EDITION" "$VARIANT"
+                                configure_security "$ARCH" "$EDITION" "$VARIANT" "$BOOT_MODE"
                         else
                             log "INFO" "Directory $TARGET_DIR already exists, skipping configuration."
                         fi
