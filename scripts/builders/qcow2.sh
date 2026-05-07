@@ -178,6 +178,10 @@ function build_qcow2 {
     chroot "$TEMP" bash -c "update-initramfs -u" || error_exit "Error updating initramfs..."
     chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
 
+    log "INFO" "Sanitizing GRUB configuration"
+    chroot "$TEMP" sed -i "s|/dev/mapper/${LOOPBASENAME}p2|UUID=${UUID_PART2}|g" /boot/grub/grub.cfg
+    chroot "$TEMP" sed -i "s|/dev/mapper/${LOOPBASENAME}p1|UUID=${UUID_PART1}|g" /boot/grub/grub.cfg
+
     _umount "$TEMP"
     if [ "$BOOT_MODE" == "bios" ]; then
         umount "$TEMP/boot" || true

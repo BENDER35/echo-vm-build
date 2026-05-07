@@ -16,12 +16,13 @@ function build_utm {
     cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2" || \
         error_exit "Unable to copy qcow2 image to UTM package"
         
-    # This creates an empty 64MB EFI vars file to use as NVRAM for QEMU.
+    # EFI vars file is only needed for UEFI boot mode.
     # QEMU requires a file of at least _64MB_ to handle UEFI variables correctly.
-    dd if=/dev/zero of="$UTM_DIR/Data/efi_vars.fd" bs=1M count=64 || \
-        error_exit "Unable to create EFI vars file"
-
-    chmod 644 "$UTM_DIR/Data/efi_vars.fd"
+    if [ "$BOOT_MODE" = "uefi" ]; then
+        dd if=/dev/zero of="$UTM_DIR/Data/efi_vars.fd" bs=1M count=64 || \
+            error_exit "Unable to create EFI vars file"
+        chmod 644 "$UTM_DIR/Data/efi_vars.fd"
+    fi
 
     log "INFO" "Creating UTM configuration..."
     VM_UUID=$(uuidgen)
@@ -46,6 +47,26 @@ function build_utm {
         MEMORY_SIZE=2048
     fi
     
+    # Resolve architecture-dependent settings for UTM/QEMU
+    local QEMU_ARCH QEMU_TARGET QEMU_DISPLAY
+    if [ "$ARCH" = "arm64" ]; then
+        QEMU_ARCH="aarch64"
+        QEMU_TARGET="virt"
+        QEMU_DISPLAY="virtio-ramfb-gl"
+    else
+        QEMU_ARCH="x86_64"
+        QEMU_TARGET="q35"
+        QEMU_DISPLAY="virtio-vga-gl"
+    fi
+
+    # Resolve boot mode setting
+    local UEFI_BOOT_VALUE
+    if [ "$BOOT_MODE" = "uefi" ]; then
+        UEFI_BOOT_VALUE="<true/>"
+    else
+        UEFI_BOOT_VALUE="<false/>"
+    fi
+    
     cat > "$UTM_DIR/config.plist" << EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -63,7 +84,7 @@ function build_utm {
 			<key>DynamicResolution</key>
 			<true/>
 			<key>Hardware</key>
-			<string>virtio-ramfb-gl</string>
+			<string>$QEMU_DISPLAY</string>
 			<key>NativeResolution</key>
 			<true/>
 			<key>UpscalingFilter</key>
@@ -143,7 +164,7 @@ function build_utm {
 		<key>TSO</key>
 		<false/>
 		<key>UEFIBoot</key>
-		<true/>
+		$UEFI_BOOT_VALUE
 	</dict>
 	<key>Serial</key>
 	<array/>
@@ -166,7 +187,7 @@ function build_utm {
 	<key>System</key>
 	<dict>
 		<key>Architecture</key>
-		<string>aarch64</string>
+		<string>$QEMU_ARCH</string>
 		<key>CPU</key>
 		<string>default</string>
 		<key>CPUCount</key>
@@ -182,7 +203,7 @@ function build_utm {
 		<key>MemorySize</key>
 		<integer>$MEMORY_SIZE</integer>
 		<key>Target</key>
-		<string>virt</string>
+		<string>$QEMU_TARGET</string>
 	</dict>
 </dict>
 </plist>

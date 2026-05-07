@@ -24,6 +24,17 @@ function configure_security {
     
     _mount "$TARGET_DIR"
 
+    log "INFO" "Installing security tools..."
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full" \
+        || error_exit "Error during the installation of security tools"
+    
+    # mingw cross-compiler is only available on amd64
+    if [ "$ARCH" == "amd64" ]; then
+        log "INFO" "Installing mingw cross-compiler..."
+        chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix" \
+            || log "WARNING" "Error installing mingw cross-compiler"
+    fi
+    
     IGNORE_PACKAGES=(
         "python3-azure-"
         "awscli-"
@@ -31,11 +42,11 @@ function configure_security {
         "libwine-"
         "sqldict-"
         "azure-cli-"
-        "awscli-"
     )
     
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix ${IGNORE_PACKAGES[*]}" \
-        || error_exit "Error during the installation of security tools"
+    log "INFO" "Removing unwanted packages..."
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
+        || log "WARNING" "Could not remove some unwanted packages"
     
     log "INFO" "Configuring the login manager..."
     chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
