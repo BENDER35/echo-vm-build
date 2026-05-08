@@ -113,10 +113,10 @@ function build_qcow2 {
 
     # Let's prepare @ and @home to subsequently load our "chroot" into the image.
     log "INFO" "Mounting btrfs subvolumes..."
-    mount -o subvol=@,autodefrag,compress=zstd:15 "$PART2" "$TEMP" || \
+    mount -o subvol=@,autodefrag,compress=zstd:3 "$PART2" "$TEMP" || \
         error_exit "Unable to mount subvolume @"
     mkdir -p "$TEMP/home"
-    mount -o subvol=@home,autodefrag,compress=zstd:15 "$PART2" "$TEMP/home" || \
+    mount -o subvol=@home,autodefrag,compress=zstd:3 "$PART2" "$TEMP/home" || \
         error_exit "Unable to mount subvolume @home"
     
     if [ "$BOOT_MODE" == "bios" ]; then
@@ -152,7 +152,7 @@ function build_qcow2 {
     else
         echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
     fi
-    echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:10 0 1" >> "$TEMP/etc/fstab"
+    echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:3 0 1" >> "$TEMP/etc/fstab"
     echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" >> "$TEMP/etc/fstab"
 
     log "INFO" "Installing GRUB..."
