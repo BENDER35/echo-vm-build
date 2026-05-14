@@ -48,7 +48,6 @@ function configure_home {
         "parrot-interface"
         "parrot-interface-home"
         "parrot-desktop-${VARIANT}"
-        "parrot-meta-devel"
         "codium"
         "golang-go"
         "nodejs"
@@ -115,11 +114,12 @@ function configure_home {
 
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${IGNORE_PACKAGES[*]}"
     
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${INSTALL_PACKAGES[*]}" \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${ALL_PACKAGES}" \
         || error_exit "Unable to install the Desktop Environment: parrot-desktop-${VARIANT}"
 
-    # chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
-    #     || log "WARNING" "Can't remove unwanted packages: ${IGNORE_PACKAGES[*]}"
+    log "INFO" "Removing unwanted packages..."
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
+        || log "WARNING" "Can't remove unwanted packages: ${IGNORE_PACKAGES[*]}"
     
     log "INFO" "Updating menu launchers..."
     chroot "$TARGET_DIR" bash -c "/usr/share/parrot-menu/update-launchers" || \
