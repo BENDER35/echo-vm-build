@@ -137,11 +137,9 @@ function configure_home {
         error_exit "Error during system cleanup"
    
     log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c '
-        for service in postgres gsad redis-server xrdp opensnitch ssh; do
-            systemctl disable "$service" || true
-        done
-        ' || log "WARNING" "Error disabling services"
+    for service in postgres gsad redis-server xrdp opensnitch ssh; do
+        chroot "$TARGET_DIR" systemctl disable "$service" || true
+    done
 
     # Workaround for virtualbox-dkms bug where it creates a directory instead of a file
     if [ -d "$TARGET_DIR/etc/modprobe.d/virtualbox-dkms.conf" ]; then
@@ -166,7 +164,9 @@ function configure_home {
     
     # Add the user to various system groups for necessary permissions
     log "INFO" "Adding user to appropriate groups..."
-    chroot "$TARGET_DIR" bash -c 'for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do getent group $group >/dev/null && adduser user $group || true; done'
+    for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do
+        chroot "$TARGET_DIR" bash -c "getent group $group >/dev/null && adduser user $group || true"
+    done
     
     log "INFO" "Configuring autologin..."
     chroot "$TARGET_DIR" bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
