@@ -37,12 +37,10 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
         log "WARNING" "Error during the installation of virtualization drivers"
     
-    log "INFO" "Installing parrot-meta-privacy..."
-    # Eventually add -t ${BACKPORTS}
-    chroot "$TARGET_DIR" bash -c "apt -y install parrot-meta-privacy" || \
-        log "WARNING" "Error during the installation of parrot-meta-privacy"
+
 
     INSTALL_PACKAGES=(
+        "parrot-meta-privacy"
         "parrot-meta-devel"
         "parrot-meta-crypto"
         "parrot-interface"
@@ -70,7 +68,6 @@ function configure_home {
         "kross-"
         "kup-backup-"
         "kdeconnect-"
-        "chromium-"
         "mate-user-guide-"
         "pocketsphinx-en-us-"
         "libreoffice-help-en-us-"
@@ -102,6 +99,8 @@ function configure_home {
         "tex-*-"
         "tex-gyre-"
         "thunderbird-"
+        "chromium-"
+        "chromium-common-"
         "vim-"
         "wine-"
         "wine64-"
@@ -118,8 +117,13 @@ function configure_home {
         || error_exit "Unable to install the Desktop Environment: parrot-desktop-${VARIANT}"
 
     log "INFO" "Removing unwanted packages..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
-        || log "WARNING" "Can't remove unwanted packages: ${IGNORE_PACKAGES[*]}"
+    # Strip trailing hyphens for the remove command
+    REMOVE_LIST=()
+    for pkg in "${IGNORE_PACKAGES[@]}"; do
+        REMOVE_LIST+=("${pkg%-}")
+    done
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${REMOVE_LIST[*]}" \
+        || log "WARNING" "Can't remove unwanted packages"
     
     log "INFO" "Updating menu launchers..."
     chroot "$TARGET_DIR" bash -c "/usr/share/parrot-menu/update-launchers" || \
