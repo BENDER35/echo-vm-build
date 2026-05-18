@@ -173,7 +173,19 @@ function configure_home {
     done
     
     log "INFO" "Configuring autologin..."
-    chroot "$TARGET_DIR" bash -c "sed -i \"s/#autologin-user=/autologin-user=user/\" /etc/lightdm/lightdm.conf"
+    local AUTOLOGIN_SESSION="$VARIANT"
+    if [[ "$VARIANT" == "kde" ]]; then
+        AUTOLOGIN_SESSION="plasma"
+    fi
+    # Use a drop-in config file (sed on lightdm.conf is fragile
+    # because the commented #autologin-user= line may not exist in the default config)
+    mkdir -p "$TARGET_DIR/etc/lightdm/lightdm.conf.d"
+    cat > "$TARGET_DIR/etc/lightdm/lightdm.conf.d/50-autologin.conf" <<EOF
+[Seat:*]
+autologin-user=user
+autologin-user-timeout=0
+autologin-session=$AUTOLOGIN_SESSION
+EOF
     
     log "INFO" "Configuring passwordless sudo..."
     chroot "$TARGET_DIR" bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
