@@ -12,6 +12,10 @@ function configure_home {
     
     _mount "$TARGET_DIR"
     
+    log "INFO" "Modernizing APT sources (deb822 format)..."
+    chroot "$TARGET_DIR" bash -c "yes | apt modernize-sources" || \
+        log "WARNING" "Could not update APT sources with the new format"
+    
     log "INFO" "Installing X11 packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
         error_exit "Unable to install X11 packages"
