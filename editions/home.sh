@@ -73,7 +73,7 @@ function configure_home {
         "kup-backup-"
         "kaddressbook-"
         "kdeconnect-"
-        "dragon-"
+        "dragonplayer-"
         "juk-"
         "mpv-"
         "mate-user-guide-"
