@@ -41,83 +41,12 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
         log "WARNING" "Error during the installation of virtualization drivers"
     
-
-
-    INSTALL_PACKAGES=(
-        "parrot-meta-privacy"
-        "parrot-meta-devel"
-        "parrot-meta-crypto"
-        "parrot-interface"
-        "parrot-interface-home"
-        "parrot-desktop-${VARIANT}"
-        "codium"
-        "golang-go"
-        "nodejs"
-        "npm"
-        "default-jdk"
-        "python3-pip"
-        "git"
-        "podman"
-        "podman-docker"
-        "flatpak"
-        "flatpak-xdg-utils"
-        "firefox-esr"
-    )
-
-    IGNORE_PACKAGES=(
-        "akregator-"
-        "konqueror-"
-        "kmail-"
-        "korganizer-"
-        "kross-"
-        "kup-backup-"
-        "kaddressbook-"
-        "kdeconnect-"
-        "dragonplayer-"
-        "juk-"
-        "mpv-"
-        "mate-user-guide-"
-        "pocketsphinx-en-us-"
-        "libreoffice-help-en-us-"
-        "mythes-en-us-"
-        "libreoffice-help-common-"
-        "espeak-ng-data-"
-        "android-sdk-"
-        "dradis-"
-        "exploitdb-"
-        "ferret-"
-        "freepats-"
-        "gcc-avr-"
-        "gnuradio*-"
-        "guile-2.2-libs-"
-        "gvim-"
-        "imagemagick*-"
-        "lmodern-"
-        "minicom-"
-        "pandoc*-"
-        "plasma-discover-"
-        "plasma-discover-common-"
-        "qttools5-dev-tools-"
-        # "qml6-module-org-kde-connect-"
-        "libwine-"
-        "sqldict-"
-        "azure-cli-"
-        "awscli-"
-        "seclists-"
-        "tex-*-"
-        "tex-gyre-"
-        "thunderbird-"
-        "chromium-"
-        "chromium-common-"
-        "vim-"
-        "wine-"
-        "wine64-"
-        "xpdf-"
-        "xpra-"
-        "termit-"
-        "python3-azure-"
-        "mingw-w64-"
-    )
+    # Load list of packages for Home Edition
+    if [[ -f "./settings/packages/home.sh" ]]; then
+        source ./settings/packages/home.sh
+    else
+        error_exit "Packages './settings/packages/home.sh' not found"
+    fi
 
     ALL_PACKAGES="${INSTALL_PACKAGES[*]} ${IGNORE_PACKAGES[*]}"
     
@@ -130,6 +59,7 @@ function configure_home {
     for pkg in "${IGNORE_PACKAGES[@]}"; do
         REMOVE_LIST+=("${pkg%-}")
     done
+    
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${REMOVE_LIST[*]}" \
         || log "WARNING" "Can't remove unwanted packages"
     

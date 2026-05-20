@@ -35,14 +35,12 @@ function configure_security {
             || log "WARNING" "Error installing mingw cross-compiler"
     fi
     
-    IGNORE_PACKAGES=(
-        "python3-azure-"
-        "awscli-"
-        "mingw-w64-"
-        "libwine-"
-        "sqldict-"
-        "azure-cli-"
-    )
+    # Load list of packages to remove for Security Edition
+    if [[ -f "./settings/packages/security.sh" ]]; then
+        source ./settings/packages/security.sh
+    else
+        error_exit "Packages './settings/packages/security.sh' not found"
+    fi
     
     log "INFO" "Removing unwanted packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
