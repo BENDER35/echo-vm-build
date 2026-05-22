@@ -2,20 +2,11 @@
 # shellcheck disable=SC2154,SC2155,SC2034
 
 function build_qcow2 {
-    # The (very) first step would be to create the qcow2 image,
-    # with a certain size (32 GB or 64 GB by default).
-    log "INFO" "Creating QEMU qcow2 image..."
-    qemu-img create -f qcow2 "$OUTPUT_FILE.qcow2" "$SIZE" || \
-        error_exit "Unable to create qcow2 image"
-
-    # Currently, the image is empty. 
-    # Converting to _raw_ format enables us to manipulate 
-    # the image using tools that allow us to partition 
-    # and perform many other operations.
-    # This would not be possible directly with .qcow2.
-    log "INFO" "Converting qcow2 image to raw format..."
-    qemu-img convert -O raw "$OUTPUT_FILE.qcow2" "$OUTPUT_FILE.raw" || \
-        error_exit "Conversion to raw failed"
+    # Create the raw sparse image directly. This is instantaneous and occupies
+    # 0 bytes of physical disk space initially while representing the full virtual size.
+    log "INFO" "Creating raw sparse image..."
+    truncate -s "$SIZE" "$OUTPUT_FILE.raw" || \
+        error_exit "Unable to create raw image"
 
     if [ ! -f "$OUTPUT_FILE.raw" ]; then
         error_exit "raw file was not created: $OUTPUT_FILE.raw"
@@ -207,20 +198,14 @@ function build_qcow2 {
     sync
     sleep 2
 
-    # If the script has not terminated early, 
-    # this indicates that all the fundamental operations 
-    # have been performed successfully.
-    #
-    # The image contains everything needed for proper functioning.
-    #
-    # We can therefore now convert our .raw image back to .qcow2.
-    log "INFO" "Converting raw image back to qcow2 format..."
+    # Convert the raw image back to the local qcow2 format
+    log "INFO" "Converting raw image to qcow2 format..."
     qemu-img convert -O qcow2 "$OUTPUT_FILE.raw" "$OUTPUT_FILE.qcow2" || \
-        error_exit "Unable to convert raw back to qcow2"
+        error_exit "Unable to convert raw to qcow2"
 
-    # There is no need to keep our raw image.
+    # Remove the temporary raw image
     rm -f "$OUTPUT_FILE.raw"
-    
+
     log "INFO" "Moving final qcow2 to output directory..."
     cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" || error_exit "Failed to copy image to output volume"
 
