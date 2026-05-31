@@ -1,10 +1,16 @@
-# Example:
-# docker build -t echo-vm .
-# docker run --rm -it --privileged -v "$(pwd)/images":/echo/images echo-vm -e home -d mate -a amd64 -f ova
-# See build.sh for more options
-
-ARG PLATFORM=linux/arm64
-FROM --platform=${PLATFORM} parrotsec/core:latest
+# Examples:
+#
+# Native build:
+#   docker build -t echo-vm .
+#   docker run --rm -it --privileged -v "$(pwd)/images":/echo/images echo-vm -e home -d mate -a arm64 -f utm
+#
+# Cross-platform build for amd64 (from arm64):
+#   docker buildx build --platform linux/amd64 -t echo-vm-amd64 --load .
+#   docker run --rm -it --privileged --platform linux/amd64 -v "$(pwd)/images":/echo/images echo-vm-amd64 -e home -d kde -a amd64 -f ova
+#
+# See build.sh for all available options
+ARG TARGETPLATFORM=linux/arm64
+FROM --platform=${TARGETPLATFORM} parrotsec/core:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -14,17 +20,26 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     lsb-release \
     curl
 
-# VirtualBox is only available for amd64 and is only needed for OVA/VMDK formats.
+# VirtualBox is only available for amd64 and is only needed for OVA export.
 # On arm64 (e.g. Apple Silicon), we skip VirtualBox entirely.
+# Under QEMU emulation (arm64 -> amd64), the Oracle repo may fail,
+# so we fall back to the Debian repo's virtualbox package.
 ARG TARGETARCH
 RUN if [ "$TARGETARCH" = "amd64" ] || [ "$(dpkg --print-architecture)" = "amd64" ]; then \
-    wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg && \
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list && \
-    apt-get update && \
-    wget http://ftp.debian.org/debian/pool/main/libv/libvpx/libvpx7_1.12.0-1+deb12u4_amd64.deb && \
-    apt-get install -y ./libvpx7_*.deb && \
-    apt-get install -y --no-install-recommends virtualbox-7.0 && \
-    rm -f ./libvpx7_*.deb; \
+    oracle_install() { \
+        wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg && \
+        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list && \
+        apt-get update && \
+        apt-get install -y libvpx7 && \
+        apt-get install -y --no-install-recommends virtualbox-7.0; \
+    }; \
+    oracle_install 2>&1 || { \
+        echo "WARNING: Oracle VirtualBox install failed, trying Debian repo..." && \
+        rm -f /etc/apt/sources.list.d/virtualbox.list && \
+        apt-get update && \
+        apt-get install -y --no-install-recommends virtualbox 2>&1 || \
+        echo "WARNING: VirtualBox not installed. OVA format will not work."; \
+    }; \
     fi
 
 RUN apt-get update && \
