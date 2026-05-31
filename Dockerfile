@@ -10,7 +10,7 @@
 #
 # See build.sh for all available options
 ARG TARGETPLATFORM=linux/arm64
-FROM --platform=${TARGETPLATFORM} parrotsec/core:latest
+FROM parrotsec/core:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
