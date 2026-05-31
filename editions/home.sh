@@ -34,7 +34,7 @@ function configure_home {
     
     # Install drivers and tools optimized for virtualized environments
     log "INFO" "Installing drivers for virtualized environments..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent spice-webdavd open-vm-tools-desktop" || \
         error_exit "Error during the installation of virtualization drivers"
     
     # Load list of packages for Home Edition
