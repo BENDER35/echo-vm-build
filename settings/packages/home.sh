@@ -17,6 +17,34 @@ INSTALL_PACKAGES=(
     "flatpak"
     "flatpak-xdg-utils"
     "firefox-esr"
+    # Editors and monitoring
+    "neovim"
+    "inxi"
+    "htop"
+    "nload"
+    "iftop"
+    # Filesystem tools
+    "btrfs-progs"
+    "jfsutils"
+    "hfsplus"
+    "hfsutils"
+    "e2fsprogs"
+    "dosfstools"
+    "mtools"
+    "reiser4progs"
+    "reiserfsprogs"
+    "xfsprogs"
+    "xfsdump"
+    "ntfs-3g"
+    "libfsapfs1"
+    "libfsapfs-utils"
+    # AppArmor
+    "apparmor"
+    "apparmor-profiles"
+    "apparmor-profiles-extra"
+    "apparmor-utils"
+    "apparmor-easyprof"
+    "apparmor-notify"
 )
 
 IGNORE_PACKAGES=(

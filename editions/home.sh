@@ -32,14 +32,10 @@ function configure_home {
     chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged" || \
         error_exit "Error during the installation of system packages"
     
-    log "INFO" "Installing system utilities..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install neovim inxi neofetch htop nload iftop jfsutils hfsplus hfsutils btrfs-progs e2fsprogs dosfstools mtools reiser4progs reiserfsprogs xfsprogs xfsdump ntfs-3g libfsapfs1 libfsapfs-utils apparmor apparmor-profiles apparmor-profiles-extra apparmor-utils apparmor-easyprof apparmor-notify" || \
-        log "WARNING" "Error during the installation of system utilities"
-    
     # Install drivers and tools optimized for virtualized environments
     log "INFO" "Installing drivers for virtualized environments..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent open-vm-tools-desktop" || \
-        log "WARNING" "Error during the installation of virtualization drivers"
+        error_exit "Error during the installation of virtualization drivers"
     
     # Load list of packages for Home Edition
     if [[ -f "./settings/packages/home.sh" ]]; then
