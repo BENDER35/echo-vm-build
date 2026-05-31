@@ -18,7 +18,8 @@ function configure_home {
     
     log "INFO" "Installing X11 packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && \
-        apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
+        apt -y install xserver-xorg-input-all && \
+        apt -y install xserver-xorg-video-all" || \
         error_exit "Unable to install X11 packages"
     
     log "INFO" "Installing the kernel and GRUB..."
@@ -125,12 +126,12 @@ EOF
     
     # Add the user to various system groups for necessary permissions
     log "INFO" "Adding user to appropriate groups..."
-    local GROUPS
-    GROUPS=(
+    local USER_GROUPS
+    USER_GROUPS=(
         dialout cdrom floppy sudo audio dip
         video plugdev netdev bluetooth lpadmin scanner docker
     )
-    for group in "${GROUPS[@]}"; do
+    for group in "${USER_GROUPS[@]}"; do
         chroot "$TARGET_DIR" bash -c "getent group $group >/dev/null && adduser user $group || true"
     done
     
