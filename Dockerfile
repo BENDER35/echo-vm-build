@@ -30,7 +30,6 @@ RUN if [ "$TARGETARCH" = "amd64" ] || [ "$(dpkg --print-architecture)" = "amd64"
         wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg && \
         echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list && \
         apt-get update && \
-        apt-get install -y libvpx7 && \
         apt-get install -y --no-install-recommends virtualbox-7.0; \
     }; \
     oracle_install 2>&1 || { \
