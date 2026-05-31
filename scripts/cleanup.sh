@@ -8,7 +8,7 @@ LOOPDEV_GLOBAL=""
 function cleanup {
     local EXIT_CODE=$?
     if [ $EXIT_CODE -ne 0 ]; then
-        log "WARNING" "Script exited with error $EXIT_CODE. Performing emergency cleanup..."
+        log "WARNING" "Script exited with error $EXIT_CODE. Cleaning up..."
     fi
 
     if [ -n "$TEMP_GLOBAL" ] && [ -d "$TEMP_GLOBAL" ]; then
@@ -17,9 +17,12 @@ function cleanup {
         _umount "$TEMP_GLOBAL" || true
         
         # Check for specific partitions that might be mounted separately
-        if mountpoint -q "$TEMP_GLOBAL/boot/efi" 2>/dev/null; then umount -l "$TEMP_GLOBAL/boot/efi" || true; fi
-        if mountpoint -q "$TEMP_GLOBAL/home" 2>/dev/null; then umount -l "$TEMP_GLOBAL/home" || true; fi
-        if mountpoint -q "$TEMP_GLOBAL" 2>/dev/null; then umount -l "$TEMP_GLOBAL" || true; fi
+        mountpoint -q "$TEMP_GLOBAL/boot/efi" 2>/dev/null \
+            && umount -l "$TEMP_GLOBAL/boot/efi" || true
+        mountpoint -q "$TEMP_GLOBAL/home" 2>/dev/null \
+            && umount -l "$TEMP_GLOBAL/home" || true
+        mountpoint -q "$TEMP_GLOBAL" 2>/dev/null \
+            && umount -l "$TEMP_GLOBAL" || true
         
         rm -rf "$TEMP_GLOBAL"
         TEMP_GLOBAL=""

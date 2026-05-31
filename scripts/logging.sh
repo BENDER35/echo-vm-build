@@ -23,7 +23,9 @@ function log {
     echo -e "${color}[$level]${NC} $message"
     
     if [ -n "${LOG_FILE:-}" ]; then
-        echo "[$(date '+%Y-%m-%d %H:%M:%S')] [$level] $message" >> "$LOG_FILE"
+        local TIMESTAMP
+        TIMESTAMP="$(date '+%Y-%m-%d %H:%M:%S')"
+        echo "[$TIMESTAMP] [$level] $message" >> "$LOG_FILE"
     fi
 }
 

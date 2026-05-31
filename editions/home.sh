@@ -17,7 +17,8 @@ function configure_home {
         log "WARNING" "Could not update APT sources with the new format"
     
     log "INFO" "Installing X11 packages..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && \
+        apt -y install xserver-xorg-input-all xserver-xorg-video-all" || \
         error_exit "Unable to install X11 packages"
     
     log "INFO" "Installing the kernel and GRUB..."
@@ -25,16 +26,21 @@ function configure_home {
     if [[ "$BOOT_MODE" == "bios" && "$ARCH" == "amd64" ]]; then
         GRUB_PKG="grub-pc"
     fi
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install linux-image-$ARCH linux-headers-$ARCH $GRUB_PKG" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install \
+        linux-image-$ARCH linux-headers-$ARCH $GRUB_PKG" || \
         error_exit "Error during the kernel installation"
     
     log "INFO" "Installing system packages..."
-    chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install locales locales-all plymouth plymouth-themes tasksel cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted gpart bash-completion rng-tools5 haveged" || \
+    chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install \
+        locales locales-all plymouth plymouth-themes tasksel \
+        cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted \
+        gpart bash-completion rng-tools5 haveged" || \
         error_exit "Error during the installation of system packages"
     
     # Install drivers and tools optimized for virtualized environments
     log "INFO" "Installing drivers for virtualized environments..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install qemu-guest-agent spice-vdagent spice-webdavd open-vm-tools-desktop" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install \
+        qemu-guest-agent spice-vdagent spice-webdavd open-vm-tools-desktop" || \
         error_exit "Error during the installation of virtualization drivers"
     
     # Load list of packages for Home Edition
@@ -64,7 +70,9 @@ function configure_home {
         log "WARNING" "Error updating menu launchers"
     
     log "INFO" "Configuring lightdm..."
-    chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-$EDITION.conf /etc/lightdm/slick-greeter.conf || true"
+    local GREETER_SRC="/etc/lightdm/slick-greeter-${EDITION}.conf"
+    local GREETER_DST="/etc/lightdm/slick-greeter.conf"
+    chroot "$TARGET_DIR" bash -c "cp $GREETER_SRC $GREETER_DST || true"
     
     log "INFO" "Final package upgrade..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade" || \
@@ -91,18 +99,38 @@ function configure_home {
     
     # Create a new user with a predefined password "parrot"
     log "INFO" "Creating user..."
-    chroot "$TARGET_DIR" bash -c "useradd -m -s /bin/bash -p \"\$(openssl passwd parrot)\" user" || \
+    local USER_PASS
+    USER_PASS="$(openssl passwd parrot)"
+    chroot "$TARGET_DIR" bash -c "useradd -m -s /bin/bash -p '$USER_PASS' user" || \
         error_exit "Could not create 'user'"
     
-    echo -e "Username: user\nPassword: parrot\n\nChange password using the passwd command" > "$TARGET_DIR/home/user/Desktop/password.txt"
+    cat > "$TARGET_DIR/home/user/Desktop/password.txt" << EOF
+Username: user
+Password: parrot
+
+Change password using the passwd command
+EOF
     
-    echo -e "# Host addresses\n127.0.0.1  localhost\n127.0.1.1  parrot\n::1        localhost ip6-localhost ip6-loopback\nff02::1    ip6-allnodes\nff02::2    ip6-allrouters\n# Others" > "$TARGET_DIR/etc/hosts"
+    cat > "$TARGET_DIR/etc/hosts" << EOF
+# Host addresses
+127.0.0.1  localhost
+127.0.1.1  parrot
+::1        localhost ip6-localhost ip6-loopback
+ff02::1    ip6-allnodes
+ff02::2    ip6-allrouters
+# Others
+EOF
     
     echo -e "parrot" > "$TARGET_DIR/etc/hostname"
     
     # Add the user to various system groups for necessary permissions
     log "INFO" "Adding user to appropriate groups..."
-    for group in dialout cdrom floppy sudo audio dip video plugdev netdev bluetooth lpadmin scanner docker; do
+    local GROUPS
+    GROUPS=(
+        dialout cdrom floppy sudo audio dip
+        video plugdev netdev bluetooth lpadmin scanner docker
+    )
+    for group in "${GROUPS[@]}"; do
         chroot "$TARGET_DIR" bash -c "getent group $group >/dev/null && adduser user $group || true"
     done
     
@@ -122,7 +150,8 @@ autologin-session=$AUTOLOGIN_SESSION
 EOF
     
     log "INFO" "Configuring passwordless sudo..."
-    chroot "$TARGET_DIR" bash -c "echo \"user ALL=(ALL) NOPASSWD: ALL\" > /etc/sudoers.d/20-parrot-virtual"
+    chroot "$TARGET_DIR" bash -c "echo 'user ALL=(ALL) NOPASSWD: ALL' \
+        > /etc/sudoers.d/20-parrot-virtual"
     
     # Remove Python cache directories and bash history to clean up the system
     if [ -n "$TARGET_DIR" ]; then

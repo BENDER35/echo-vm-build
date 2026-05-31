@@ -14,12 +14,16 @@ function _mount {
     
     # Ensure that the 'pts' directory exists before mounting devpts
     mkdir -p "$1/dev/pts/"
-    mount --make-slave -t devpts devpts "$1/dev/pts/" || error_exit "Unable to mount devpts"
+    mount --make-slave -t devpts devpts "$1/dev/pts/" \
+        || error_exit "Unable to mount devpts"
     
     # Mount temporary file systems for runtime directories
-    mount --make-slave -t tmpfs tmpfs "$1/run/" || error_exit "Unable to mount tmpfs (run)"
-    mount --make-slave -t tmpfs tmpfs "$1/tmp/" || error_exit "Unable to mount tmpfs (tmp)"
-    mount --make-slave -t tmpfs tmpfs "$1/var/tmp/" || error_exit "Unable to mount tmpfs (var/tmp)"
+    mount --make-slave -t tmpfs tmpfs "$1/run/" \
+        || error_exit "Unable to mount tmpfs (run)"
+    mount --make-slave -t tmpfs tmpfs "$1/tmp/" \
+        || error_exit "Unable to mount tmpfs (tmp)"
+    mount --make-slave -t tmpfs tmpfs "$1/var/tmp/" \
+        || error_exit "Unable to mount tmpfs (var/tmp)"
     
     log "SUCCESS" "Directories mounted"
 }
@@ -35,17 +39,16 @@ function _umount {
     umount -l "$1/proc" 2>/dev/null || true
     # This approach is necessary because kernel modules create hidden mount points in /sys
     # that prevent simple unmounting and block access to modules like nbd
-    umount -dfR "$1/sys" 2>/dev/null || true
+    umount -dfR "$1/sys" 2>/dev/null \
+        || true
     umount -l "$1/run" 2>/dev/null || true
     umount -l "$1/tmp" 2>/dev/null || true
     umount -l "$1/var/tmp" 2>/dev/null || true
     
     # This uses lsof to list open files; if there are any, it warns and waits
     if lsof +D "$1" 2>/dev/null; then
-        log "WARNING" "There are still active processes in the chroot. Waiting 5 seconds..."
+        log "WARNING" "Active processes in the chroot. Waiting 5 seconds..."
         sleep 5
-        
-        # Forcefully kill any remaining processes using the target directory
         fuser -k -9 "$1" 2>/dev/null || true
     fi
     

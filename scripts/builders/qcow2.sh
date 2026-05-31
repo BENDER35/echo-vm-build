@@ -124,7 +124,9 @@ function build_qcow2 {
     # Here we are *actually* copying the chroot files ($TARGET_DIR) into the image, 
     # excluding unnecessary pseudo filesystems (dev, proc, sys, run).
     # -PahqXH: progress, preserve attributes, extended attributes, hard links, reduce output.
-    rsync -PahqXH --numeric-ids --exclude=/dev --exclude=/proc --exclude=/sys --exclude=/run "$TARGET_DIR/" "$TEMP/" || \
+    rsync -PahqXH --numeric-ids \
+        --exclude=/dev --exclude=/proc --exclude=/sys --exclude=/run \
+        "$TARGET_DIR/" "$TEMP/" || \
         error_exit "Unable to copy files to the system"
 
     _mount "$TEMP" # Check ./mount_utils.sh
@@ -143,8 +145,12 @@ function build_qcow2 {
     else
         echo "UUID=$UUID_PART1 /boot/efi vfat defaults 0 2" > "$TEMP/etc/fstab"
     fi
-    echo "UUID=$UUID_PART2 / btrfs subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:3 0 1" >> "$TEMP/etc/fstab"
-    echo "UUID=$UUID_PART2 /home btrfs subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" >> "$TEMP/etc/fstab"
+    echo "UUID=$UUID_PART2 / btrfs \
+subvol=@,autodefrag,noatime,nodiratime,discard=async,compress=zstd:3 0 1" \
+        >> "$TEMP/etc/fstab"
+    echo "UUID=$UUID_PART2 /home btrfs \
+subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" \
+        >> "$TEMP/etc/fstab"
 
     log "INFO" "Installing GRUB..."
 
@@ -152,7 +158,8 @@ function build_qcow2 {
     if [ "$BOOT_MODE" == "bios" ]; then
         GRUB_TARGET="i386-pc"
         log "INFO" "Installing GRUB for BIOS..."
-        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET $LOOPDEV" || error_exit "Unable to install GRUB for BIOS"
+        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET $LOOPDEV" \
+            || error_exit "Unable to install GRUB for BIOS"
     else
         if [ "$ARCH" == "amd64" ]; then
             GRUB_TARGET="x86_64-efi"
@@ -163,15 +170,18 @@ function build_qcow2 {
         fi
         log "INFO" "Installing GRUB for UEFI..."
         chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET"
-        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" || error_exit "Unable to install GRUB for $ARCH"
+        chroot "$TEMP" bash -c "grub-install --target=$GRUB_TARGET --removable" \
+            || error_exit "Unable to install GRUB for $ARCH"
     fi
     # Always regenerate initramfs and update GRUB config
     chroot "$TEMP" bash -c "update-initramfs -u" || error_exit "Error updating initramfs..."
     chroot "$TEMP" bash -c "update-grub" || error_exit "Error updating GRUB..."
 
     log "INFO" "Sanitizing GRUB configuration"
-    chroot "$TEMP" sed -i "s|/dev/mapper/${LOOPBASENAME}p2|UUID=${UUID_PART2}|g" /boot/grub/grub.cfg
-    chroot "$TEMP" sed -i "s|/dev/mapper/${LOOPBASENAME}p1|UUID=${UUID_PART1}|g" /boot/grub/grub.cfg
+    chroot "$TEMP" sed -i \
+        "s|/dev/mapper/${LOOPBASENAME}p2|UUID=${UUID_PART2}|g" /boot/grub/grub.cfg
+    chroot "$TEMP" sed -i \
+        "s|/dev/mapper/${LOOPBASENAME}p1|UUID=${UUID_PART1}|g" /boot/grub/grub.cfg
 
     _umount "$TEMP"
     if [ "$BOOT_MODE" == "bios" ]; then
@@ -207,7 +217,8 @@ function build_qcow2 {
     rm -f "$OUTPUT_FILE.raw"
 
     log "INFO" "Moving final qcow2 to output directory..."
-    cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" || error_exit "Failed to copy image to output volume"
+    cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" \
+        || error_exit "Failed to copy image to output volume"
 
     log "SUCCESS" "qcow2 image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.qcow2")"
 }

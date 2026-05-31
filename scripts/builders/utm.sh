@@ -4,7 +4,8 @@
 function build_utm {
 	log "INFO" "Creating UTM package..."
 	
-    if [ ! -f "$OUTPUT_FILE.qcow2" ] || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
+    if [ ! -f "$OUTPUT_FILE.qcow2" ] \
+        || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "qcow2 file not found or invalid. Creating qcow2 image first..."
         ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "qcow2" "$SIZE" "$BOOT_MODE" )
     fi
@@ -13,8 +14,9 @@ function build_utm {
     mkdir -p "$UTM_DIR"
     mkdir -p "$UTM_DIR/Data"
     
-    cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2" || \
-        error_exit "Unable to copy qcow2 image to UTM package"
+    local QCOW2_DEST="Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2"
+    cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/$QCOW2_DEST" \
+        || error_exit "Unable to copy qcow2 image to UTM package"
         
     # EFI vars file is only needed for UEFI boot mode.
     # QEMU requires a file of at least _64MB_ to handle UEFI variables correctly.
@@ -29,7 +31,8 @@ function build_utm {
     DISK_UUID=$(uuidgen)
 
     generate_mac_address() {
-        printf '52:54:00:%02X:%02X:%02X\n' $((RANDOM % 256)) $((RANDOM % 256)) $((RANDOM % 256))
+        printf '52:54:00:%02X:%02X:%02X\n' \
+            $((RANDOM % 256)) $((RANDOM % 256)) $((RANDOM % 256))
     }
     MAC_ADDRESS=$(generate_mac_address)
     
@@ -210,11 +213,13 @@ function build_utm {
 EOF
                         
     log "INFO" "Creating UTM archive..."
-    tar -czf "$OUTPUT_FILE.utm.tar.gz" -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" || \
-        error_exit "Unable to create UTM archive"
-    
+    tar -czf "$OUTPUT_FILE.utm.tar.gz" \
+        -C "$(dirname "$UTM_DIR")" "$(basename "$UTM_DIR")" \
+        || error_exit "Unable to create UTM archive"
+
     log "INFO" "Moving final UTM package to output directory..."
-    cp "$OUTPUT_FILE.utm.tar.gz" "$OUTPUT_DIR/" || error_exit "Failed to copy UTM package to output volume"
+    cp "$OUTPUT_FILE.utm.tar.gz" "$OUTPUT_DIR/" \
+        || error_exit "Failed to copy UTM package to output volume"
         
     log "SUCCESS" "UTM package created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.utm.tar.gz")"
 }

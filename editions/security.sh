@@ -47,7 +47,11 @@ function configure_security {
     # mingw cross-compiler is only available on amd64
     if [ "$ARCH" == "amd64" ]; then
         log "INFO" "Installing mingw cross-compiler..."
-        chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install gcc-mingw-w64-x86-64-posix g++-mingw-w64-x86-64-posix" \
+        local MINGW_PKGS=(
+            gcc-mingw-w64-x86-64-posix
+            g++-mingw-w64-x86-64-posix
+        )
+        chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${MINGW_PKGS[*]}" \
             || log "WARNING" "Error installing mingw cross-compiler"
     fi
     
@@ -63,7 +67,9 @@ function configure_security {
         || log "WARNING" "Could not remove some unwanted packages"
     
     log "INFO" "Configuring the login manager..."
-    chroot "$TARGET_DIR" bash -c "cp /etc/lightdm/slick-greeter-security.conf /etc/lightdm/slick-greeter.conf || true"
+    local GREETER_SRC="/etc/lightdm/slick-greeter-security.conf"
+    local GREETER_DST="/etc/lightdm/slick-greeter.conf"
+    chroot "$TARGET_DIR" bash -c "cp $GREETER_SRC $GREETER_DST || true"
     
     log "INFO" "Cleaning up the system..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
@@ -76,7 +82,9 @@ function configure_security {
     #    log "WARNING" "Error during the installation of Flatpak applications"
     
     log "INFO" "Disabling unnecessary services..."
-    chroot "$TARGET_DIR" bash -c "systemctl disable postgres || true; systemctl disable gsad || true; systemctl disable redis-server || true; systemctl disable xrdp || true; systemctl disable opensnitch || true; systemctl disable ssh || true; systemctl disable dnsmasq || true"
+    for service in postgres gsad redis-server xrdp opensnitch ssh dnsmasq; do
+        chroot "$TARGET_DIR" systemctl disable "$service" || true
+    done
     
     # Workaround for virtualbox-dkms bug where it creates a directory instead of a file
     if [ -d "$TARGET_DIR/etc/modprobe.d/virtualbox-dkms.conf" ]; then

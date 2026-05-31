@@ -34,30 +34,36 @@ function show_usage {
     echo "  -h, --help                Show this help message"
     echo "  -v, --version VERSION     Specify the version (default: $VERSION)"
     echo "  -c, --codename CODENAME   Specify the codename (default: $CODENAME)"
-    echo "  -e, --editions EDITIONS   Specify the editions to create (default: ${DEFAULT_EDITIONS[*]})"
+    echo "  -e, --editions EDITIONS   Specify the editions"
+    echo "                            (default: ${DEFAULT_EDITIONS[*]})"
     echo "                            Possible values: home, security"
-    echo "  -d, --variant VARIANT     Specify the desktop enviroment (default: ${DEFAULT_VARIANTS[*]})"
-    echo "                            Possible values: xfce, mate, gnome, kde"                     
-    echo "  -a, --archs ARCHS         Specify the architectures to create (default: ${DEFAULT_ARCHS[*]})"
+    echo "  -d, --variant VARIANT     Specify the desktop enviroment"
+    echo "                            (default: ${DEFAULT_VARIANTS[*]})"
+    echo "                            Possible values: xfce, mate, gnome, kde"
+    echo "  -a, --archs ARCHS         Specify the architectures"
+    echo "                            (default: ${DEFAULT_ARCHS[*]})"
     echo "                            Possible values: amd64, arm64"
-    echo "  -f, --formats FORMATS     Specify the image formats to create (default: ${DEFAULT_IMAGE_FORMATS[*]})"
+    echo "  -f, --formats FORMATS     Specify the image formats"
+    echo "                            (default: ${DEFAULT_IMAGE_FORMATS[*]})"
     echo "                            Available values: ${IMAGE_FORMATS[*]}"
-    echo "                            Note: 'utm' format is specifically for UTM on macOS"
-    echo "  -s, --size SIZE           Specify the image size (default: $DEFAULT_IMAGE_SIZE)"
-    echo "  -o, --output DIR          Specify the output directory (default: $OUTPUT_DIR)"
-    echo "  -w, --workdir DIR         Specify the working directory for chroots"
+    echo "                            Note: 'utm' is for UTM on macOS"
+    echo "  -s, --size SIZE           Specify the image size"
+    echo "                            (default: $DEFAULT_IMAGE_SIZE)"
+    echo "  -o, --output DIR          Specify the output directory"
+    echo "                            (default: $OUTPUT_DIR)"
+    echo "  -w, --workdir DIR         Specify the working directory"
     echo "  -n, --no-compress         Do not compress the final images"
-    echo "  --bios                    Build images with Legacy BIOS instead of UEFI"
+    echo "  --bios                    Build with Legacy BIOS (not UEFI)"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 7.1 --editions home --variant gnome --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 7.1 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 --version 7.2 --editions home --variant gnome \\"
+    echo "      --archs amd64 --formats qcow2,vmdk"
+    echo "  $0 -v 7.2 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
 
 function main {
-    # Root privileges are required for operations like mounting filesystems and using chroot
     if [ "$EUID" -ne 0 ]; then
         error_exit "This script must be run as root"
     fi
@@ -158,8 +164,8 @@ function main {
         WORKDIR="."
         # Auto-detect nodev or noexec on current directory
         if ! mknod ".test-dev-null" c 1 3 2>/dev/null; then
-            log "WARNING" "Current directory does not support mknod (likely mounted with nodev)."
-            log "WARNING" "Falling back to /var/tmp/echo-vm-build for workspace..."
+            log "WARNING" "Current directory does not support mknod."
+            log "WARNING" "Falling back to /var/tmp/echo-vm-build..."
             WORKDIR="/var/tmp/echo-vm-build"
             mkdir -p "$WORKDIR"
         else
@@ -184,21 +190,21 @@ function main {
                             bootstrap "$ARCH" "$EDITION" "$VARIANT" "$CODENAME"
                             configure_home "$ARCH" "$EDITION" "$VARIANT" "$BOOT_MODE"
                         else
-                            log "INFO" "Directory $TARGET_DIR already exists, skipping bootstrap and configuration."
+                            log "INFO" "Skipping bootstrap and configuration."
                         fi
                         ;;
                     "security")
-                        # If the Home Edition for this variant doesn't exist, create it first
-                        if [ ! -d "${WORKDIR}/home-$ARCH-$VARIANT" ]; then
+                        HOME_DIR="${WORKDIR}/home-$ARCH-$VARIANT"
+                        if [ ! -d "$HOME_DIR" ]; then
                             log "INFO" "Base Home Edition not found, building it first..."
                             bootstrap "$ARCH" "home" "$VARIANT" "$CODENAME"
                             configure_home "$ARCH" "home" "$VARIANT" "$BOOT_MODE"
                         fi
-                        
+
                         if [ ! -d "$TARGET_DIR" ]; then
-                                configure_security "$ARCH" "$EDITION" "$VARIANT" "$BOOT_MODE"
+                            configure_security "$ARCH" "$EDITION" "$VARIANT" "$BOOT_MODE"
                         else
-                            log "INFO" "Directory $TARGET_DIR already exists, skipping configuration."
+                            log "INFO" "Skipping configuration."
                         fi
                         ;;
                     *)
@@ -207,7 +213,8 @@ function main {
                 esac
 
                 for FORMAT in "${FORMATS[@]}"; do
-                    create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "$FORMAT" "$IMAGE_SIZE" "$BOOT_MODE"
+                    create_image "$ARCH" "$EDITION" "$VARIANT" \
+                        "$VERSION" "$FORMAT" "$IMAGE_SIZE" "$BOOT_MODE"
                 done
 
                 if [ "$COMPRESS" = true ]; then

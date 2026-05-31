@@ -14,10 +14,11 @@ function bootstrap {
         rm -rf "$TARGET_DIR" || error_exit "Unable to remove the directory $TARGET_DIR"
     fi
     
-    debootstrap --verbose --arch="$ARCH" --components=main,contrib,non-free,non-free-firmware \
-                --include=gnupg2,nano,base-files \
-                --exclude=parrot-core,debian-archive-keyring \
-                "$CODENAME" "$TARGET_DIR" https://"${MIRROR}"
+    debootstrap --verbose --arch="$ARCH" \
+        --components=main,contrib,non-free,non-free-firmware \
+        --include=gnupg2,nano,base-files \
+        --exclude=parrot-core,debian-archive-keyring \
+        "$CODENAME" "$TARGET_DIR" https://"${MIRROR}"
     
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"

@@ -25,20 +25,23 @@ RUN apt-get update && apt-get upgrade -y && apt-get install -y \
 # Under QEMU emulation (arm64 -> amd64), the Oracle repo may fail,
 # so we fall back to the Debian repo's virtualbox package.
 ARG TARGETARCH
-RUN if [ "$TARGETARCH" = "amd64" ] || [ "$(dpkg --print-architecture)" = "amd64" ]; then \
-    oracle_install() { \
-        wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg && \
-        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list && \
-        apt-get update && \
-        apt-get install -y --no-install-recommends virtualbox-7.0; \
-    }; \
-    oracle_install 2>&1 || { \
-        echo "WARNING: Oracle VirtualBox install failed, trying Debian repo..." && \
-        rm -f /etc/apt/sources.list.d/virtualbox.list && \
-        apt-get update && \
-        apt-get install -y --no-install-recommends virtualbox 2>&1 || \
-        echo "WARNING: VirtualBox not installed. OVA format will not work."; \
-    }; \
+RUN KEYRING="/usr/share/keyrings/oracle-virtualbox-2016.gpg"; \
+    VBOX_REPO="deb [arch=amd64 signed-by=$KEYRING] https://download.virtualbox.org/virtualbox/debian bookworm contrib"; \
+    if [ "$TARGETARCH" = "amd64" ] || [ "$(dpkg --print-architecture)" = "amd64" ]; then \
+        oracle_install() { \
+            wget -q https://www.virtualbox.org/download/oracle_vbox_2016.asc -O- \
+                | gpg --dearmor --yes --output "$KEYRING" && \
+            echo "$VBOX_REPO" > /etc/apt/sources.list.d/virtualbox.list && \
+            apt-get update && \
+            apt-get install -y --no-install-recommends virtualbox-7.0; \
+        }; \
+        oracle_install 2>&1 || { \
+            echo "WARNING: Oracle VirtualBox install failed, trying Debian repo..." && \
+            rm -f /etc/apt/sources.list.d/virtualbox.list && \
+            apt-get update && \
+            apt-get install -y --no-install-recommends virtualbox 2>&1 || \
+            echo "WARNING: VirtualBox not installed. OVA format will not work."; \
+        }; \
     fi
 
 RUN apt-get update && \

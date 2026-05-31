@@ -22,23 +22,30 @@ variables:
   before_script: |
     apt-get update
     apt-get install -y wget gnupg2 lsb-release curl
-    wget -O- https://www.virtualbox.org/download/oracle_vbox_2016.asc | gpg --dearmor --yes --output /usr/share/keyrings/oracle-virtualbox-2016.gpg
-    echo "deb [arch=amd64 signed-by=/usr/share/keyrings/oracle-virtualbox-2016.gpg] https://download.virtualbox.org/virtualbox/debian bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list
-    apt-get update
-    echo "deb http://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
-    apt-get update
-    apt-get install -y libvpx7
-    rm /etc/apt/sources.list.d/bookworm.list
-    apt-get update
+    VBOX_KEY="/usr/share/keyrings/oracle-virtualbox-2016.gpg" && \
+    wget -O- https://www.virtualbox.org/download/oracle_vbox_2016.asc \
+      | gpg --dearmor --yes --output "$VBOX_KEY" && \
+    echo "deb [arch=amd64 signed-by=$VBOX_KEY] \
+      https://download.virtualbox.org/virtualbox/debian \
+      bookworm contrib" > /etc/apt/sources.list.d/virtualbox.list && \
+    apt-get update && \
+    echo "deb http://deb.debian.org/debian bookworm main" \
+      > /etc/apt/sources.list.d/bookworm.list && \
+    apt-get update && \
+    apt-get install -y libvpx7 && \
+    rm /etc/apt/sources.list.d/bookworm.list && \
+    apt-get update && \
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
-      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0 qemu-user-static binfmt-support \
-      rclone gettext-base
-    apt-get clean
-    rm -rf /var/lib/apt/lists/*
-    ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
-    echo 'locales locales/default_environment_locale select en_US.UTF-8' | debconf-set-selections
-    echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' | debconf-set-selections
+      xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0 \
+      qemu-user-static binfmt-support rclone gettext-base && \
+    apt-get clean && \
+    rm -rf /var/lib/apt/lists/* && \
+    ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo && \
+    echo 'locales locales/default_environment_locale select en_US.UTF-8' \
+      | debconf-set-selections && \
+    echo 'locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8' \
+      | debconf-set-selections
 
 .build:
   timeout: 1d
@@ -46,11 +53,15 @@ variables:
     - .setup
   script:
     - chmod +x build.sh
-    - ./build.sh --version $VERSION --editions $EDITION --archs $ARCH --formats $FORMAT --variant $VARIANT
+    - >-
+      ./build.sh --version $VERSION --editions $EDITION --archs $ARCH
+      --formats $FORMAT --variant $VARIANT
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT" --verbose --delete-empty-src-dirs --contimeout=6h --timeout=6h
+    - >-
+      rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT"
+      --verbose --delete-empty-src-dirs --contimeout=6h --timeout=6h
   after_script:
     - rm -rf images/ ${EDITION}-${ARCH}-${VARIANT}/ /var/tmp/echo-vm-build/
 
