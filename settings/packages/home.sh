@@ -92,6 +92,8 @@ IGNORE_PACKAGES=(
     "thunderbird-"
     "chromium-"
     "chromium-common-"
+    "cheese-"
+    "cheese-common-"
     "vim-"
     "wine-"
     "wine64-"
