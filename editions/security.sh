@@ -25,8 +25,24 @@ function configure_security {
     _mount "$TARGET_DIR"
 
     log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y install parrot-tools-full" \
-        || error_exit "Error during the installation of security tools"
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update"
+    local retries=5 attempt=1 success=false
+    while [ $attempt -le $retries ]; do
+        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install parrot-tools-full"; then
+            success=true
+            break
+        else
+            log "WARNING" "parrot-tools-full install failed (attempt ${attempt}/${retries})"
+            if [ $attempt -lt $retries ]; then
+                log "INFO" "Retrying in 10 seconds..."
+                sleep 10
+            fi
+            attempt=$((attempt + 1))
+        fi
+    done
+    if [ "$success" = false ]; then
+        log "WARNING" "parrot-tools-full installation failed after ${retries} attempts, continuing anyway"
+    fi
     
     # mingw cross-compiler is only available on amd64
     if [ "$ARCH" == "amd64" ]; then
