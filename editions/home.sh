@@ -11,7 +11,16 @@ function configure_home {
     log "INFO" "Configuring Home Edition for ${ARCH} (${VARIANT})..."
     
     _mount "$TARGET_DIR"
-    
+
+    # Force dpkg to always accept the maintainer's version of configuration files
+    # This prevents interactive prompts during package installations in non-interactive builds
+    cat > "$TARGET_DIR/etc/apt/apt.conf.d/99force-conf" << 'EOF'
+Dpkg::Options {
+   "--force-confdef";
+   "--force-confnew";
+};
+EOF
+
     log "INFO" "Modernizing APT sources (deb822 format)..."
     chroot "$TARGET_DIR" bash -c "yes | apt modernize-sources" || \
         log "WARNING" "Could not update APT sources with the new format"

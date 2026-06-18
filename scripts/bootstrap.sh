@@ -23,7 +23,7 @@ function bootstrap {
     log "INFO" "Customizing the base system..."
     _mount "$TARGET_DIR"
     
-    chroot "$TARGET_DIR" bash -c "apt update && echo | apt -y install parrot-core" || \
+    chroot "$TARGET_DIR" bash -c "apt update && apt -y -o Dpkg::Options::=\"--force-confdef\" -o Dpkg::Options::=\"--force-confnew\" install parrot-core" || \
         error_exit "Error during the installation of parrot-core package"
     
     mkdir -p "$TARGET_DIR/var/tmp" "$TARGET_DIR/tmp"
