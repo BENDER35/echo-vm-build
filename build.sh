@@ -56,9 +56,9 @@ function show_usage {
     echo "  --bios                    Build with Legacy BIOS (not UEFI)"
     echo ""
     echo "Examples:"
-    echo "  $0 --version 7.2 --editions home --variant gnome \\"
+    echo "  $0 --version 7.3 --editions home --variant gnome \\"
     echo "      --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 7.2 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 -v 7.3 -e security -a arm64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
