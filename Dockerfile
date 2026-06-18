@@ -14,6 +14,8 @@ FROM parrotsec/core:latest
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+RUN echo 'Dpkg::Options { "--force-confdef"; "--force-confnew"; };' > /etc/apt/apt.conf.d/99force-conf
+
 RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     wget \
     gnupg2 \
