@@ -26,9 +26,9 @@ EOF
         log "WARNING" "Could not update APT sources with the new format"
     
     log "INFO" "Installing X11 packages..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && \
-        apt -y install xserver-xorg-input-all && \
-        apt -y install xserver-xorg-video-all" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
+        apt-get -y install xserver-xorg-input-all && \
+        apt-get -y install xserver-xorg-video-all" || \
         error_exit "Unable to install X11 packages"
     
     log "INFO" "Installing the kernel and GRUB..."
@@ -36,12 +36,12 @@ EOF
     if [[ "$BOOT_MODE" == "bios" && "$ARCH" == "amd64" ]]; then
         GRUB_PKG="grub-pc"
     fi
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install \
         linux-image-$ARCH linux-headers-$ARCH $GRUB_PKG" || \
         error_exit "Error during the kernel installation"
     
     log "INFO" "Installing system packages..."
-    chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt -y install \
+    chroot "$TARGET_DIR" bash -c "echo | DEBIAN_FRONTEND=noninteractive apt-get -y install \
         locales locales-all plymouth plymouth-themes tasksel \
         cryptsetup cryptsetup-nuke-password iw lvm2 mdadm parted \
         gpart bash-completion rng-tools5 haveged" || \
@@ -49,7 +49,7 @@ EOF
     
     # Install drivers and tools optimized for virtualized environments
     log "INFO" "Installing drivers for virtualized environments..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y install \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install \
         qemu-guest-agent spice-vdagent spice-webdavd open-vm-tools-desktop" || \
         error_exit "Error during the installation of virtualization drivers"
     
@@ -85,11 +85,11 @@ EOF
     chroot "$TARGET_DIR" bash -c "cp $GREETER_SRC $GREETER_DST || true"
     
     log "INFO" "Final package upgrade..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt update && apt -y full-upgrade" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && apt-get -y full-upgrade" || \
         log "WARNING" "Can't perform the packages update"
     
     # IMPORTANT: Clean up the system by removing unnecessary packages and cleaning the cache
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt -y autoremove --purge && apt clean" || \
+    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         error_exit "Error during system cleanup"
    
     log "INFO" "Disabling unnecessary services..."
