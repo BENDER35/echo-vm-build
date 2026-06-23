@@ -21,9 +21,9 @@ Dpkg::Options {
 };
 EOF
 
-    log "INFO" "Modernizing APT sources (deb822 format)..."
-    chroot "$TARGET_DIR" bash -c "yes | apt modernize-sources" || \
-        log "WARNING" "Could not update APT sources with the new format"
+    # log "INFO" "Modernizing APT sources (deb822 format)..."
+    # chroot "$TARGET_DIR" bash -c "yes | apt modernize-sources" || \
+    #     log "WARNING" "Could not update APT sources with the new format"
     
     log "INFO" "Installing X11 packages..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
