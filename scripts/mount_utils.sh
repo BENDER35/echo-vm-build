@@ -2,10 +2,43 @@
 # This script provides functions to mount and unmount directories in a Linux environment.
 # It is designed to be used in a chroot environment, where certain system directories need to be available.
 
+if [ -z "${MOUNTED_CHROOTS_INITIALIZED:-}" ]; then
+    MOUNTED_CHROOTS=()
+    MOUNTED_CHROOTS_INITIALIZED=1
+fi
+
+function _track_mount_root {
+    local mount_root=$1
+    local existing_root
+
+    for existing_root in "${MOUNTED_CHROOTS[@]}"; do
+        if [ "$existing_root" = "$mount_root" ]; then
+            return
+        fi
+    done
+
+    MOUNTED_CHROOTS+=("$mount_root")
+}
+
+function _untrack_mount_root {
+    local mount_root=$1
+    local remaining_roots=()
+    local existing_root
+
+    for existing_root in "${MOUNTED_CHROOTS[@]}"; do
+        if [ "$existing_root" != "$mount_root" ]; then
+            remaining_roots+=("$existing_root")
+        fi
+    done
+
+    MOUNTED_CHROOTS=("${remaining_roots[@]}")
+}
+
 function _mount {
     log "INFO" "Mounting directories for $1"
     
     mkdir -p "$1/proc" "$1/sys" "$1/dev" "$1/run" "$1/tmp" "$1/var/tmp"
+    _track_mount_root "$1"
     
     # Mount various pseudo-filesystems to provide required system information
     mount --bind /proc "$1/proc/" || error_exit "Unable to mount proc"
@@ -52,5 +85,6 @@ function _umount {
         fuser -k -9 "$1" 2>/dev/null || true
     fi
     
+    _untrack_mount_root "$1"
     log "SUCCESS" "Directories unmounted"
 }
