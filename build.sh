@@ -52,6 +52,7 @@ function show_usage {
     echo "  -o, --output DIR          Specify the output directory"
     echo "                            (default: $OUTPUT_DIR)"
     echo "  -w, --workdir DIR         Specify the working directory"
+    echo "  --compress                Compress final images with xz"
     echo "  -n, --no-compress         Do not compress the final images"
     echo "  --bios                    Build with Legacy BIOS (not UEFI)"
     echo ""
@@ -118,6 +119,10 @@ function main {
                 WORKDIR="$2"
                 shift 2
                 ;;
+            --compress)
+                COMPRESS=true
+                shift
+                ;;
             -n|--no-compress)
                 COMPRESS=false
                 shift
@@ -148,6 +153,10 @@ function main {
         if [[ ! " ${DEFAULT_ARCHS[*]} " =~ " ${ARCH} " ]]; then
             error_exit "Invalid architecture: $ARCH"
         fi
+
+        if [[ "$BOOT_MODE" == "bios" && "$ARCH" == "arm64" ]]; then
+            error_exit "BIOS boot mode is not supported on arm64 architecture"
+        fi
     done
     
     for FORMAT in "${FORMATS[@]}"; do
@@ -155,10 +164,6 @@ function main {
             error_exit "Invalid image format: $FORMAT"
         fi
     done
-    
-    if [[ "$BOOT_MODE" == "bios" && "$ARCHS" == *"arm64"* ]]; then
-        error_exit "BIOS boot mode is not supported on arm64 architecture"
-    fi
     
     if [ -z "$WORKDIR" ]; then
         WORKDIR="."

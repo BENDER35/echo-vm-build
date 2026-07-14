@@ -145,7 +145,8 @@ sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
 | `-s`, `--size SIZE` | Disk image size | `64G` |
 | `-o`, `--output DIR` | Output directory for final images | `images` |
 | `-w`, `--workdir DIR` | Workspace directory for chroots | current dir |
-| `-n`, `--no-compress` | Skip xz compression of final images | *(compress by default)* |
+| `--compress` | Compress final images with xz | disabled |
+| `-n`, `--no-compress` | Disable xz compression, overriding config or `--compress` | — |
 | `--bios` | Use Legacy BIOS instead of UEFI | *(UEFI by default)* |
 
 ## Output Formats
@@ -172,7 +173,7 @@ DEFAULT_EDITIONS=("home" "security")   # Available editions
 DEFAULT_ARCHS=("amd64" "arm64")        # Available architectures
 DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")  # Available DEs
 DEFAULT_IMAGE_SIZE="64G"               # Default disk size
-COMPRESS=false                         # Enable/disable xz compression
+COMPRESS=false                         # xz compression is disabled by default
 OUTPUT_DIR="images"                    # Output directory
 LOG_FILE="build.log"                   # File for logs and errors
 DEFAULT_BOOT_MODE="uefi"               # Default boot mode (uefi/bios)

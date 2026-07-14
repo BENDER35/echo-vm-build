@@ -29,7 +29,8 @@ function log {
     fi
 }
 
-if [ -n "${LOG_FILE:-}" ]; then
+if [ -n "${LOG_FILE:-}" ] && [ -z "${_ECHO_VM_LOGGING_REDIRECTED:-}" ]; then
     touch "$LOG_FILE"
     exec 2> >(tee -a "$LOG_FILE" >&2)
+    _ECHO_VM_LOGGING_REDIRECTED=1
 fi
