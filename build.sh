@@ -64,11 +64,27 @@ function show_usage {
     exit 0
 }
 
-function main {
-    if [ "$EUID" -ne 0 ]; then
-        error_exit "This script must be run as root"
+function require_option_value {
+    local option=$1
+    local value=${2:-}
+
+    if [ -z "$value" ] || [[ "$value" == -* ]]; then
+        error_exit "Option $option requires a value"
     fi
-    
+}
+
+function require_csv_option_value {
+    local option=$1
+    local value=${2:-}
+
+    require_option_value "$option" "$value"
+
+    if [[ "$value" == ","* || "$value" == *"," || "$value" == *",,"* ]]; then
+        error_exit "Option $option contains an empty value"
+    fi
+}
+
+function main {
     EDITIONS=("${DEFAULT_EDITIONS[@]}")
     VARIANTS=("${DEFAULT_VARIANTS[@]}")
     ARCHS=("${DEFAULT_ARCHS[@]}")
@@ -83,39 +99,48 @@ function main {
                 show_usage
                 ;;
             -v|--version)
+                require_option_value "$1" "${2:-}"
                 VERSION="$2"
                 shift 2
                 ;;
             -c|--codename)
+                require_option_value "$1" "${2:-}"
                 CODENAME="$2"
                 shift 2
                 ;;
             # Split comma-separated editions into an array.    
             -e|--editions)
+                require_csv_option_value "$1" "${2:-}"
                 IFS=',' read -ra EDITIONS <<< "$2"
                 shift 2
                 ;;
             -d|--variant)
+                require_csv_option_value "$1" "${2:-}"
                 IFS=',' read -ra VARIANTS <<< "$2"
                 shift 2
                 ;;
             -a|--archs)
+                require_csv_option_value "$1" "${2:-}"
                 IFS=',' read -ra ARCHS <<< "$2"
                 shift 2
                 ;;
             -f|--formats)
+                require_csv_option_value "$1" "${2:-}"
                 IFS=',' read -ra FORMATS <<< "$2"
                 shift 2
                 ;;
             -s|--size)
+                require_option_value "$1" "${2:-}"
                 IMAGE_SIZE="$2"
                 shift 2
                 ;;
             -o|--output)
+                require_option_value "$1" "${2:-}"
                 OUTPUT_DIR="$2"
                 shift 2
                 ;;
             -w|--workdir)
+                require_option_value "$1" "${2:-}"
                 WORKDIR="$2"
                 shift 2
                 ;;
@@ -164,6 +189,10 @@ function main {
             error_exit "Invalid image format: $FORMAT"
         fi
     done
+
+    if [ "$EUID" -ne 0 ]; then
+        error_exit "This script must be run as root"
+    fi
     
     if [ -z "$WORKDIR" ]; then
         WORKDIR="."
