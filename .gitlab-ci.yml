@@ -59,9 +59,13 @@ variables:
     - mkdir -p ~/.config/rclone
     - envsubst < rclone.conf > ~/.config/rclone/rclone.conf
     - echo "Uploading artifacts to $S3_BUCKET/"
-    - >-
-      rclone move images/ deploy:$S3_BUCKET/ --include "*.$FORMAT"
-      --verbose --delete-empty-src-dirs --contimeout=6h --timeout=6h
+    - |
+      ARTIFACT_PATTERN="*.$FORMAT"
+      if [ "$FORMAT" = "utm" ]; then
+        ARTIFACT_PATTERN="*.utm.tar.gz"
+      fi
+      rclone move images/ deploy:$S3_BUCKET/ --include "$ARTIFACT_PATTERN" \
+        --verbose --delete-empty-src-dirs --contimeout=6h --timeout=6h
   after_script:
     - rm -rf images/ ${EDITION}-${ARCH}-${VARIANT}/ /var/tmp/echo-vm-build/
 
@@ -70,7 +74,7 @@ build-home:
   stage: home
   parallel:
     matrix:
-      - FORMAT: [qcow2, ova, vmdk, vdi]
+      - FORMAT: [qcow2, ova, vmdk, vdi, utm]
   variables:
     EDITION: home
     ARCH: amd64
@@ -81,7 +85,7 @@ build-security:
   stage: security
   parallel:
     matrix:
-      - FORMAT: [qcow2, ova, vmdk, vdi]
+      - FORMAT: [qcow2, ova, vmdk, vdi, utm]
   variables:
     EDITION: security
     ARCH: amd64

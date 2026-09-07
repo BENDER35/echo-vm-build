@@ -49,6 +49,7 @@ echo-vm-build/
 │   │   ├── ova.sh
 │   │   ├── qcow2.sh
 │   │   ├── utm.sh
+│   │   ├── utm/config.sh     # UTM plist generation
 │   │   └── vmdk.sh              # Handles both vmdk and vdi conversions
 │   ├── include/             # Shared variables for build scripts
 │   │   ├── build_vars.sh
@@ -67,7 +68,8 @@ echo-vm-build/
 │   └── security.sh          
 ├── assets/
 │   ├── image_creation_process.png
-│   └── logo.png             
+│   ├── logo.png
+│   └── utm/Parrot.png
 ├── Dockerfile               
 ├── docker-compose.yml        
 ├── .gitlab-ci.yml           
@@ -157,7 +159,7 @@ sudo ./build.sh -e home,security -a arm64 -f qcow2,vmdk,vdi,utm -d xfce
 | **vmdk** | Virtual Machine Disk. VMware's native format. | VMware Workstation, ESXi, Fusion |
 | **vdi** | VirtualBox Disk Image. Oracle VirtualBox native format. | VirtualBox |
 | **ova** | Open Virtual Appliance. Portable VM package (vmdk + VM metadata). Requires VirtualBox for creation. | VirtualBox, VMware (import) |
-| **utm** | UTM package for macOS. Contains a qcow2 disk + QEMU plist config, packaged as `.utm.tar.gz`. | [UTM](https://mac.getutm.app/) on macOS |
+| **utm** | UTM package for macOS. Contains a qcow2 disk, QEMU plist config and custom Parrot icon, packaged as `.utm.tar.gz`. | [UTM](https://mac.getutm.app/) on macOS |
 
 > **Note**: All formats except `qcow2` are derived from it. The build system will automatically create the qcow2 first if needed.
 
@@ -225,21 +227,15 @@ The project includes a [`.gitlab-ci.yml`](./.gitlab-ci.yml) pipeline that automa
 
 1. **Stages**: `home` → `security` (Security depends on Home being built first).
 2. **Environment**: Runs on a `parrotsec/core` Docker image with `docker-privileged` runners.
-3. **Build matrix**: Currently configured for `amd64` + `kde` across all formats (qcow2, vmdk, vdi, ova).
+3. **Build matrix**: Home and Security editions use `amd64` + `kde` across qcow2, vmdk, vdi, ova and utm.
 4. **Artifact upload**: Final images are uploaded to an S3-compatible bucket via `rclone`.
 5. **Versioning**: The pipeline uses a `VERSION` variable (defaulted to `7.3`) that can be overridden in the GitLab CI/CD settings or when running a manual pipeline.
 
 ### Pipeline flow
 
 ```
-home-amd64-kde-qcow2
-    ├── home-amd64-kde-ova
-    │       └── home-amd64-kde-vdi
-    └── home-amd64-kde-vmdk
-            └── security-amd64-kde-qcow2
-                    ├── security-amd64-kde-ova
-                    │       └── security-amd64-kde-vdi
-                    └── security-amd64-kde-vmdk
+home-amd64-kde-{qcow2,ova,vmdk,vdi,utm} (parallel jobs)
+    -> security-amd64-kde-{qcow2,ova,vmdk,vdi,utm} (parallel jobs)
 ```
 
 ## Default VM Credentials

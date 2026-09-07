@@ -1,9 +1,18 @@
 #!/bin/bash
 # shellcheck disable=SC2154,SC2155,SC2034
 
+UTM_BUILDER_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" \
+    || error_exit "Unable to locate UTM builder directory"
+# shellcheck source=scripts/builders/utm/config.sh
+source "$UTM_BUILDER_DIR/utm/config.sh" \
+    || error_exit "Unable to load UTM configuration helper"
+
 function build_utm {
 	log "INFO" "Creating UTM package..."
-	
+
+    local UTM_ICON="$UTM_BUILDER_DIR/../../assets/utm/Parrot.png"
+    [ -f "$UTM_ICON" ] || error_exit "UTM icon not found: $UTM_ICON"
+
     if [ ! -f "$OUTPUT_FILE.qcow2" ] \
         || [ "$(stat -c%s "$OUTPUT_FILE.qcow2" 2>/dev/null || echo 0)" -lt 1000000 ]; then
         log "WARNING" "qcow2 file not found or invalid. Creating qcow2 image first..."
@@ -11,8 +20,11 @@ function build_utm {
     fi
     
     UTM_DIR="$OUTPUT_FILE.utm"
-    mkdir -p "$UTM_DIR"
-    mkdir -p "$UTM_DIR/Data"
+    mkdir -p "$UTM_DIR/Data" \
+        || error_exit "Unable to create UTM data directory"
+
+    cp "$UTM_ICON" "$UTM_DIR/Data/Parrot.png" \
+        || error_exit "Unable to copy Parrot icon to UTM package"
     
     local QCOW2_DEST="Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2"
     cp "$OUTPUT_FILE.qcow2" "$UTM_DIR/Data/$QCOW2_DEST" \
@@ -70,147 +82,8 @@ function build_utm {
         UEFI_BOOT_VALUE="<false/>"
     fi
     
-    cat > "$UTM_DIR/config.plist" << EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-	<key>Backend</key>
-	<string>QEMU</string>
-	<key>ConfigurationVersion</key>
-	<integer>4</integer>
-	<key>Display</key>
-	<array>
-		<dict>
-			<key>DownscalingFilter</key>
-			<string>Linear</string>
-			<key>DynamicResolution</key>
-			<true/>
-			<key>Hardware</key>
-			<string>$QEMU_DISPLAY</string>
-			<key>NativeResolution</key>
-			<true/>
-			<key>UpscalingFilter</key>
-			<string>Linear</string>
-		</dict>
-	</array>
-	<key>Drive</key>
-	<array>
-		<dict>
-			<key>Identifier</key>
-			<string>$DISK_UUID</string>
-			<key>ImageName</key>
-			<string>Parrot-${EDITION}-${VERSION}_${ARCH}.qcow2</string>
-			<key>ImageType</key>
-			<string>Disk</string>
-			<key>Interface</key>
-			<string>VirtIO</string>
-			<key>InterfaceVersion</key>
-			<integer>1</integer>
-			<key>ReadOnly</key>
-			<false/>
-		</dict>
-	</array>
-	<key>Information</key>
-	<dict>
-		<key>Icon</key>
-		<string>linux</string>
-		<key>IconCustom</key>
-		<false/>
-		<key>Name</key>
-		<string>ParrotOS ${VERSION} ${EDITION} Edition</string>
-		<key>UUID</key>
-		<string>$VM_UUID</string>
-	</dict>
-	<key>Input</key>
-	<dict>
-		<key>MaximumUsbShare</key>
-		<integer>3</integer>
-		<key>UsbBusSupport</key>
-		<string>3.0</string>
-		<key>UsbSharing</key>
-		<false/>
-	</dict>
-	<key>Network</key>
-	<array>
-		<dict>
-			<key>Hardware</key>
-			<string>virtio-net-pci</string>
-			<key>IsolateFromHost</key>
-			<false/>
-			<key>MacAddress</key>
-			<string>$MAC_ADDRESS</string>
-			<key>Mode</key>
-			<string>Shared</string>
-			<key>PortForward</key>
-			<array/>
-		</dict>
-	</array>
-	<key>QEMU</key>
-	<dict>
-		<key>AdditionalArguments</key>
-		<array/>
-		<key>BalloonDevice</key>
-		<true/>
-		<key>DebugLog</key>
-		<false/>
-		<key>Hypervisor</key>
-		<true/>
-		<key>PS2Controller</key>
-		<false/>
-		<key>RNGDevice</key>
-		<true/>
-		<key>RTCLocalTime</key>
-		<false/>
-		<key>TPMDevice</key>
-		<false/>
-		<key>TSO</key>
-		<false/>
-		<key>UEFIBoot</key>
-		$UEFI_BOOT_VALUE
-	</dict>
-	<key>Serial</key>
-	<array/>
-	<key>Sharing</key>
-	<dict>
-		<key>ClipboardSharing</key>
-		<true/>
-		<key>DirectoryShareMode</key>
-		<string>VirtFS</string>
-		<key>DirectoryShareReadOnly</key>
-		<false/>
-	</dict>
-	<key>Sound</key>
-	<array>
-		<dict>
-			<key>Hardware</key>
-			<string>intel-hda</string>
-		</dict>
-	</array>
-	<key>System</key>
-	<dict>
-		<key>Architecture</key>
-		<string>$QEMU_ARCH</string>
-		<key>CPU</key>
-		<string>default</string>
-		<key>CPUCount</key>
-		<integer>$CPU_COUNT</integer>
-		<key>CPUFlagsAdd</key>
-		<array/>
-		<key>CPUFlagsRemove</key>
-		<array/>
-		<key>ForceMulticore</key>
-		<true/>
-		<key>JITCacheSize</key>
-		<integer>0</integer>
-		<key>MemorySize</key>
-		<integer>$MEMORY_SIZE</integer>
-		<key>Target</key>
-		<string>$QEMU_TARGET</string>
-	</dict>
-</dict>
-</plist>
-EOF
+    write_utm_config "$UTM_DIR/config.plist" \
+        || error_exit "Unable to create UTM configuration"
                         
     log "INFO" "Creating UTM archive..."
     tar -czf "$OUTPUT_FILE.utm.tar.gz" \
