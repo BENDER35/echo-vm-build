@@ -75,6 +75,7 @@ COPY build.sh /echo/build.sh
 COPY scripts/ /echo/scripts/
 COPY settings/ /echo/settings/
 COPY editions/ /echo/editions/
+COPY assets/ /echo/assets/
 RUN chmod +x /echo/build.sh
 RUN cp /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo
 
