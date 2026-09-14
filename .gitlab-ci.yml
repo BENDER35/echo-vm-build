@@ -74,10 +74,12 @@ build-home:
   stage: home
   parallel:
     matrix:
-      - FORMAT: [qcow2, ova, vmdk, vdi, utm]
+      - FORMAT: [qcow2, ova, vmdk, vdi]
+        ARCH: [amd64]
+      - FORMAT: [utm]
+        ARCH: [arm64]
   variables:
     EDITION: home
-    ARCH: amd64
     VARIANT: kde
 
 build-security:
@@ -85,8 +87,10 @@ build-security:
   stage: security
   parallel:
     matrix:
-      - FORMAT: [qcow2, ova, vmdk, vdi, utm]
+      - FORMAT: [qcow2, ova, vmdk, vdi]
+        ARCH: [amd64]
+      - FORMAT: [utm]
+        ARCH: [arm64]
   variables:
     EDITION: security
-    ARCH: amd64
     VARIANT: kde

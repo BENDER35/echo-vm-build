@@ -227,15 +227,15 @@ The project includes a [`.gitlab-ci.yml`](./.gitlab-ci.yml) pipeline that automa
 
 1. **Stages**: `home` → `security` (Security depends on Home being built first).
 2. **Environment**: Runs on a `parrotsec/core` Docker image with `docker-privileged` runners.
-3. **Build matrix**: Home and Security editions use `amd64` + `kde` across qcow2, vmdk, vdi, ova and utm.
+3. **Build matrix**: Home and Security editions use `kde`, with `amd64` for qcow2, vmdk, vdi and ova, and `arm64` for UTM on Apple Silicon.
 4. **Artifact upload**: Final images are uploaded to an S3-compatible bucket via `rclone`.
 5. **Versioning**: The pipeline uses a `VERSION` variable (defaulted to `7.4`) that can be overridden in the GitLab CI/CD settings or when running a manual pipeline.
 
 ### Pipeline flow
 
 ```
-home-amd64-kde-{qcow2,ova,vmdk,vdi,utm} (parallel jobs)
-    -> security-amd64-kde-{qcow2,ova,vmdk,vdi,utm} (parallel jobs)
+home-{amd64-kde-{qcow2,ova,vmdk,vdi},arm64-kde-utm} (parallel jobs)
+    -> security-{amd64-kde-{qcow2,ova,vmdk,vdi},arm64-kde-utm} (parallel jobs)
 ```
 
 ## Default VM Credentials
