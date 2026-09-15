@@ -41,7 +41,7 @@ function configure_security {
         fi
     done
     if [ "$success" = false ]; then
-        log "WARNING" "parrot-tools-full installation failed after ${retries} attempts, continuing anyway"
+        error_exit "parrot-tools-full installation failed after ${retries} attempts"
     fi
     
     # mingw cross-compiler is only available on amd64

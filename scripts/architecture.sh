@@ -11,7 +11,7 @@ function _probe_chroot_architecture {
 
     # An empty chroot also checks that the interpreter survives root changes.
     arch-test -c "$probe_dir" "$arch" || result=$?
-    rmdir "$probe_dir" || error_exit "Unable to remove $probe_dir"
+    rm -rf "$probe_dir" || error_exit "Unable to remove $probe_dir"
     return "$result"
 }
 
