@@ -58,6 +58,7 @@ echo-vm-build/
 │   ├── cleanup.sh           # Cleanup procedures and unmounting
 │   ├── create_image.sh      # Core image orchestration logic
 │   ├── mount_utils.sh       # Mount/unmount helpers for chroot
+│   ├── architecture.sh      # Cross-architecture execution and binfmt setup
 │   ├── check_dependencies.sh
 │   ├── check_command.sh     
 │   ├── compress.sh         
@@ -105,11 +106,23 @@ sudo apt update && sudo apt install -y \
 
 For **OVA** format, [VirtualBox](https://www.virtualbox.org/) is also required (`VBoxManage` must be available in `$PATH`).
 
-For **arm64** builds on an amd64 host, you also need:
+For cross-architecture builds, such as **arm64** images on an amd64 worker, you also need:
 
 ```bash
-sudo apt install -y qemu-user-static binfmt-support
+sudo apt install -y qemu-user-static binfmt-support arch-test
 ```
+
+Before building, the script checks target execution inside an empty chroot. If
+emulation is unavailable, it mounts `binfmt_misc` and registers only the required
+QEMU interpreter using the packaged definition, then repeats the check. The `F`
+flag keeps the interpreter available inside chroots without copying it into images.
+
+Cross-builds require a Linux kernel with `binfmt_misc` support and a privileged
+container, or a worker with emulation already configured. Existing working
+handlers are reused; disabled or incompatible handlers must be repaired on the
+worker host. The script never resets other registrations or unregisters handlers
+at exit, since they may be shared with other jobs. Native builds do not need QEMU
+user-mode emulation or `arch-test`.
 
 > **Important**: The build script must be run as **root** (it uses `chroot`, `mount`, `losetup`, etc...).
 
@@ -226,7 +239,7 @@ services:
 The project includes a [`.gitlab-ci.yml`](./.gitlab-ci.yml) pipeline that automates the build process on GitLab CI. The pipeline:
 
 1. **Stages**: `home` → `security` (Security depends on Home being built first).
-2. **Environment**: Runs on a `parrotsec/core` Docker image with `docker-privileged` runners.
+2. **Environment**: Runs on a `parrotsec/core` Docker image with privileged Linux runners. The `docker-privileged` tag must select a runner actually configured with `privileged = true`; the tag alone does not grant privileges. Cross-build emulation is prepared before bootstrap.
 3. **Build matrix**: Home and Security editions use `kde`, with `amd64` for qcow2, vmdk, vdi and ova, and `arm64` for UTM on Apple Silicon.
 4. **Artifact upload**: Final images are uploaded to an S3-compatible bucket via `rclone`.
 5. **Versioning**: The pipeline uses a `VERSION` variable (defaulted to `7.4`) that can be overridden in the GitLab CI/CD settings or when running a manual pipeline.

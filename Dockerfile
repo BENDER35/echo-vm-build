@@ -53,6 +53,7 @@ RUN apt-get update && \
     qemu-utils \
     qemu-system-x86 \
     qemu-user-static \
+    arch-test \
     qemu-system-arm \
     btrfs-progs \
     xz-utils \

@@ -38,7 +38,7 @@ variables:
     apt-get install -y --no-install-recommends \
       debootstrap rsync qemu-utils qemu-system util-linux kpartx parted \
       xz-utils fdisk btrfs-progs dosfstools uuid-runtime virtualbox-7.0 \
-      qemu-user-static binfmt-support rclone gettext-base && \
+      qemu-user-static binfmt-support arch-test rclone gettext-base && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/* && \
     ln -s /usr/share/debootstrap/scripts/lory /usr/share/debootstrap/scripts/echo && \

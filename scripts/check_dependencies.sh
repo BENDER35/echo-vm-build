@@ -1,5 +1,7 @@
 #!/bin/bash
 
+source ./scripts/architecture.sh
+
 function check_dependencies {
     log "INFO" "Checking dependencies..."
     
@@ -12,6 +14,8 @@ function check_dependencies {
     for DEP in "${REQUIRED_DEPS[@]}"; do
         check_command "$DEP"
     done
+
+    prepare_architectures "${ARCHS[@]}"
     
     log "SUCCESS" "All dependencies are satisfied"
 }
