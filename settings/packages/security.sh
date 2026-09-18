@@ -6,3 +6,22 @@ IGNORE_PACKAGES=(
     "sqldict-"
     "azure-cli-"
 )
+
+SECURITY_METAPACKAGES=(
+    "parrot-tools-full"
+    "parrot-tools-ai"
+    "parrot-tools-automotive"
+    "parrot-tools-cloud"
+    "parrot-tools-forensics"
+    "parrot-tools-infogathering"
+    "parrot-tools-maintain"
+    "parrot-tools-password"
+    "parrot-tools-postexploit"
+    "parrot-tools-pwn"
+    "parrot-tools-reporting"
+    "parrot-tools-reversing"
+    "parrot-tools-sniff"
+    "parrot-tools-vuln"
+    "parrot-tools-web"
+    "parrot-tools-wireless"
+)

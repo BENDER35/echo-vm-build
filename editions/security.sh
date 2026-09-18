@@ -25,14 +25,14 @@ function configure_security {
     _mount "$TARGET_DIR"
 
     log "INFO" "Installing security tools..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update"
     local retries=5 attempt=1 success=false
     while [ $attempt -le $retries ]; do
-        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y --install-recommends install parrot-tools-full"; then
+        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
+            apt-get -y --install-recommends install parrot-tools-full"; then
             success=true
             break
         else
-            log "WARNING" "parrot-tools-full install failed (attempt ${attempt}/${retries})"
+            log "WARNING" "Security tools installation failed (attempt ${attempt}/${retries})"
             if [ $attempt -lt $retries ]; then
                 log "INFO" "Retrying in 10 seconds..."
                 sleep 10
@@ -74,6 +74,16 @@ function configure_security {
     log "INFO" "Cleaning up the system..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         log "WARNING" "Error during system cleanup"
+
+    log "INFO" "Validating security metapackages..."
+    local package
+    local status_format
+    status_format="\${db:Status-Status}\n"
+    for package in "${SECURITY_METAPACKAGES[@]}"; do
+        chroot "$TARGET_DIR" dpkg-query -W -f="$status_format" "$package" \
+            | grep -qx installed \
+            || error_exit "Required security metapackage is not installed: $package"
+    done
 
     log "INFO" "Updating security menu launchers..."
     chroot "$TARGET_DIR" /usr/share/parrot-menu/update-launchers \
