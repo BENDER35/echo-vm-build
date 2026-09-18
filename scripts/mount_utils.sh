@@ -53,6 +53,8 @@ function _mount {
     # Mount temporary file systems for runtime directories
     mount --make-slave -t tmpfs tmpfs "$1/run/" \
         || error_exit "Unable to mount tmpfs (run)"
+    mkdir -p "$1/run/lock" \
+        || error_exit "Unable to create runtime lock directory"
     mount --make-slave -t tmpfs tmpfs "$1/tmp/" \
         || error_exit "Unable to mount tmpfs (tmp)"
     mount --make-slave -t tmpfs tmpfs "$1/var/tmp/" \

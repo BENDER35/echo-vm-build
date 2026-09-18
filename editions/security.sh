@@ -28,7 +28,7 @@ function configure_security {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update"
     local retries=5 attempt=1 success=false
     while [ $attempt -le $retries ]; do
-        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install parrot-tools-full"; then
+        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y --install-recommends install parrot-tools-full"; then
             success=true
             break
         else
@@ -74,6 +74,10 @@ function configure_security {
     log "INFO" "Cleaning up the system..."
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         log "WARNING" "Error during system cleanup"
+
+    log "INFO" "Updating security menu launchers..."
+    chroot "$TARGET_DIR" /usr/share/parrot-menu/update-launchers \
+        || error_exit "Unable to update security menu launchers"
     
     # The following lines are commented out by default to disable Flatpak Postman installation.
     # They can be uncommented if Flatpak application installation is desired.
