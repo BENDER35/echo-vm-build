@@ -37,11 +37,10 @@ The build pipeline follows these steps:
 5. **Compression**: Final images are compressed with `xz` for distribution (can be disabled).
 6. **Logging**: All build activities and errors are logged to the console and saved to a log file for debugging.
 
-Home installs `parrot-menu` and excludes `parrot-menu-security`, so launchers for
-tools that are not installed stay hidden. Security installs `parrot-tools-full`
-for the tools and `parrot-menu-security` to also show install-on-demand launchers.
-The menu preset does not install or remove tools; installed tools retain their
-launchers in both editions. The mirror must provide packages with this menu split.
+Both VM editions install `parrot-menu` and `parrot-menu-security`, so launchers
+for tools that are not installed are available on demand in Home as well as
+Security. Only Security installs `parrot-tools-full`; the menu preset does not
+install or remove tools. Installed tools retain their launchers in both editions.
 
 ## Project Structure
 
