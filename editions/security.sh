@@ -24,15 +24,15 @@ function configure_security {
     
     _mount "$TARGET_DIR"
 
-    log "INFO" "Installing security tools..."
+    log "INFO" "Installing security tools and menu preset..."
     local retries=5 attempt=1 success=false
     while [ $attempt -le $retries ]; do
         if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
-            apt-get -y --install-recommends install parrot-tools-full"; then
+            apt-get -y --install-recommends install parrot-tools-full parrot-menu-security"; then
             success=true
             break
         else
-            log "WARNING" "Security tools installation failed (attempt ${attempt}/${retries})"
+            log "WARNING" "Security tools and menu preset installation failed (attempt ${attempt}/${retries})"
             if [ $attempt -lt $retries ]; then
                 log "INFO" "Retrying in 10 seconds..."
                 sleep 10
@@ -41,7 +41,7 @@ function configure_security {
         fi
     done
     if [ "$success" = false ]; then
-        error_exit "parrot-tools-full installation failed after ${retries} attempts"
+        error_exit "Security tools and menu preset installation failed after ${retries} attempts"
     fi
     
     # mingw cross-compiler is only available on amd64
@@ -75,14 +75,14 @@ function configure_security {
     chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         log "WARNING" "Error during system cleanup"
 
-    log "INFO" "Validating security metapackages..."
+    log "INFO" "Validating required security packages..."
     local package
     local status_format
     status_format="\${db:Status-Status}\n"
-    for package in "${SECURITY_METAPACKAGES[@]}"; do
+    for package in "${SECURITY_REQUIRED_PACKAGES[@]}"; do
         chroot "$TARGET_DIR" dpkg-query -W -f="$status_format" "$package" \
             | grep -qx installed \
-            || error_exit "Required security metapackage is not installed: $package"
+            || error_exit "Required security package is not installed: $package"
     done
 
     log "INFO" "Updating security menu launchers..."

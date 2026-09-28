@@ -4,6 +4,7 @@ INSTALL_PACKAGES=(
     "parrot-meta-crypto"
     "parrot-interface"
     "parrot-interface-home"
+    "parrot-menu"
     "parrot-desktop-${VARIANT}"
     "codium"
     "golang-go"
@@ -46,6 +47,7 @@ INSTALL_PACKAGES=(
 )
 
 IGNORE_PACKAGES=(
+    "parrot-menu-security-"
     "akregator-"
     "konqueror-"
     "kmail-"

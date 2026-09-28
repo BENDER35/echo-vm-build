@@ -7,7 +7,8 @@ IGNORE_PACKAGES=(
     "azure-cli-"
 )
 
-SECURITY_METAPACKAGES=(
+SECURITY_REQUIRED_PACKAGES=(
+    "parrot-menu-security"
     "parrot-tools-full"
     "parrot-tools-ai"
     "parrot-tools-automotive"
