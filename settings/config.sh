@@ -3,7 +3,7 @@
 # This file contains the default values for the script
 # and can be overridden by the user in the config file.
 
-VERSION="7.4"
+VERSION="7.5"
 CODENAME="echo"
 MIRROR="deb.parrot.sh/parrot"
 BACKPORTS="${CODENAME}-backports"
