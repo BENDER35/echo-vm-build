@@ -25,8 +25,6 @@ function create_image {
     
     mkdir -p "$OUTPUT_DIR"
     
-    # All virtual images originate from _.qcow2_ and
-    # are then converted to the desired format (vmdk, ova, vdi, utm).
     case $FORMAT in
         "qcow2")
             build_qcow2

@@ -2,6 +2,18 @@
 # shellcheck disable=SC2154,SC2155,SC2034
 
 function build_qcow2 {
+    build_vm_disk qcow2 "$OUTPUT_FILE.qcow2"
+
+    log "INFO" "Moving final qcow2 to output directory..."
+    cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" \
+        || error_exit "Failed to copy image to output volume"
+
+    log "SUCCESS" "qcow2 image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.qcow2")"
+}
+
+function build_vm_disk {
+    local disk_format=$1 disk_file=$2
+
     # Create the raw sparse image directly. This is instantaneous and occupies
     # 0 bytes of physical disk space initially while representing the full virtual size.
     log "INFO" "Creating raw sparse image..."
@@ -131,6 +143,10 @@ function build_qcow2 {
 
     _mount "$TEMP" # Check ./mount_utils.sh
 
+    if [ "$FORMAT" = "ova" ]; then
+        configure_ova_guest "$TEMP"
+    fi
+
     log "INFO" "Creating /etc/fstab..."
     mkdir -p "$TEMP/etc"
     local UUID_PART1=$(blkid -s UUID -o value "$PART1")
@@ -208,17 +224,10 @@ subvol=@home,autodefrag,noatime,nodiratime,discard=async 0 2" \
     sync
     sleep 2
 
-    # Convert the raw image back to the local qcow2 format
-    log "INFO" "Converting raw image to qcow2 format..."
-    qemu-img convert -O qcow2 "$OUTPUT_FILE.raw" "$OUTPUT_FILE.qcow2" || \
-        error_exit "Unable to convert raw to qcow2"
+    log "INFO" "Converting raw image to $disk_format..."
+    qemu-img convert -f raw -O "$disk_format" "$OUTPUT_FILE.raw" "$disk_file" \
+        || error_exit "Unable to convert raw to $disk_format"
 
     # Remove the temporary raw image
     rm -f "$OUTPUT_FILE.raw"
-
-    log "INFO" "Moving final qcow2 to output directory..."
-    cp "$OUTPUT_FILE.qcow2" "$OUTPUT_DIR/" \
-        || error_exit "Failed to copy image to output volume"
-
-    log "SUCCESS" "qcow2 image created: $OUTPUT_DIR/$(basename "$OUTPUT_FILE.qcow2")"
 }

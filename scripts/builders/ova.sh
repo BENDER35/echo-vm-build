@@ -1,24 +1,55 @@
 #!/bin/bash
 # shellcheck disable=SC2154,SC2155,SC2034
 
+function configure_ova_guest {
+    local guest=$1
+    local session=""
+    local packages=(virtualbox-guest-x11)
+
+    case "$VARIANT" in
+        kde)
+            packages+=(kwin-x11)
+            session=plasmax11
+            ;;
+        gnome)
+            packages+=(gnome-session-xsession)
+            session=gnome-xorg
+            ;;
+    esac
+
+    log "INFO" "Installing VirtualBox Guest Additions in the OVA disk..."
+    chroot "$guest" apt-get update \
+        || error_exit "Unable to update OVA package lists"
+    chroot "$guest" env DEBIAN_FRONTEND=noninteractive apt-get \
+        install -y --no-install-recommends "${packages[@]}" \
+        || error_exit "Unable to install VirtualBox Guest Additions"
+    chroot "$guest" apt-get clean \
+        || error_exit "Unable to clean OVA package cache"
+
+    # VirtualBox drag and drop needs an X11 session on Linux guests.
+    if [ -n "$session" ]; then
+        local lightdm_conf="$guest/etc/lightdm/lightdm.conf.d"
+        [ -f "$guest/usr/share/xsessions/$session.desktop" ] \
+            || error_exit "OVA X11 session $session is not available"
+        mkdir -p "$lightdm_conf"
+        printf '[Seat:*]\nautologin-session=%s\n' "$session" \
+            > "$lightdm_conf/60-virtualbox-x11.conf"
+    fi
+}
+
 function build_ova {
     log "INFO" "Creating OVA image..."
-    
-    # Create the vmdk image if it does not exist already.
-    if [ ! -f "$OUTPUT_FILE.vmdk" ] \
-        || [ "$(stat -c%s "$OUTPUT_FILE.vmdk" 2>/dev/null || echo 0)" -lt 1000000 ]; then
-        log "WARNING" "vmdk file not found or invalid. Creating vmdk image first..."
-        ( create_image "$ARCH" "$EDITION" "$VARIANT" "$VERSION" "vmdk" "$SIZE" "$BOOT_MODE" )
-    fi
-    
-    # Ensure that VBoxManage (VirtualBox) is installed as it is required for OVA export
+
     check_command "VBoxManage"
-    
+
     VM_NAME="$BASE_NAME"
-    
+
     # Unregister and delete the temporary VM if it already exists
     VBoxManage unregistervm "$VM_NAME" --delete >/dev/null 2>&1 || true
-    
+
+    local ova_disk="${OUTPUT_FILE}-virtualbox.vmdk"
+    build_vm_disk vmdk "$ova_disk"
+
     log "INFO" "Creating temporary virtual machine..."
     VBoxManage createvm --name "$VM_NAME" --ostype "Debian_64" --register \
         || error_exit "Unable to create the virtual machine"
@@ -44,28 +75,23 @@ function build_ova {
         || log "WARNING" "Unable to add ParrotSec logo"
 
     VBoxManage modifyvm "$VM_NAME" --graphicscontroller vmsvga \
-        --vram 128 --accelerate3d on \
+        --accelerate-3d on --vram 256 \
         || error_exit "Unable to adjust graphics settings"
 
-    # It is necessary to install the Guest Additions pack to enable auto‑resize
-    #
-    # echo "$(VBoxManage list systemproperties | grep 'Default machine folder' | awk -F': ' '{print $2}')/VBoxGuestAdditions.iso"
     VBoxManage setextradata "$VM_NAME" \
         VBoxInternal2/EfiGraphicsResolution 1920x1080 \
         || log "WARNING" "Unable to set a default window resolution"
 
-    VBoxManage modifyvm "$VM_NAME" --draganddrop bidirectional \
-        || error_exit "Unable to enable drag and drop feature"
+    VBoxManage modifyvm "$VM_NAME" --clipboard-mode bidirectional \
+        --drag-and-drop bidirectional \
+        || error_exit "Unable to enable bidirectional VirtualBox sharing"
 
     VBoxManage storagectl "$VM_NAME" --name "SATA Controller" \
         --add sata --controller IntelAHCI \
         || error_exit "Unable to create SATA controller"
 
-    VBoxManage modifyvm "$VM_NAME" --clipboard bidirectional \
-        || log "WARNING" "Unable to enable clipboard sharing"
-
     VBoxManage storageattach "$VM_NAME" --storagectl "SATA Controller" \
-        --port 0 --device 0 --type hdd --medium "$OUTPUT_FILE.vmdk" \
+        --port 0 --device 0 --type hdd --medium "$ova_disk" \
         || error_exit "Unable to attach the disk"
     
     log "INFO" "Exporting virtual machine as OVA..."

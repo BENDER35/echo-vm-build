@@ -59,7 +59,7 @@ function show_usage {
     echo "Examples:"
     echo "  $0 --version 7.5 --editions home --variant gnome \\"
     echo "      --archs amd64 --formats qcow2,vmdk"
-    echo "  $0 -v 7.5 -e security -a arm64 -f ova -s 32G -d kde"
+    echo "  $0 -v 7.5 -e security -a amd64 -f ova -s 32G -d kde"
     echo ""
     exit 0
 }
@@ -187,6 +187,9 @@ function main {
     for FORMAT in "${FORMATS[@]}"; do
         if [[ ! " ${IMAGE_FORMATS[*]} " =~ " ${FORMAT} " ]]; then
             error_exit "Invalid image format: $FORMAT"
+        fi
+        if [[ "$FORMAT" == "ova" && " ${ARCHS[*]} " == *" arm64 "* ]]; then
+            error_exit "OVA images require amd64"
         fi
     done
 
