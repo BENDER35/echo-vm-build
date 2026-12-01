@@ -249,6 +249,8 @@ The project includes a [`.gitlab-ci.yml`](./.gitlab-ci.yml) pipeline that automa
 4. **Artifact upload**: Final images are uploaded to an S3-compatible bucket via `rclone`.
 5. **Versioning**: The pipeline uses a `VERSION` variable (defaulted to `7.5`) that can be overridden in the GitLab CI/CD settings or when running a manual pipeline.
 
+Build jobs set `MIRROR` to `bunny.deb.parrot.sh/parrot` for bootstrap and APT downloads. Override it in GitLab CI/CD or for a manual pipeline using an HTTPS mirror's host and path without `https://`. The override does not change `echo-security` or the default mirror in the generated images.
+
 ### Pipeline flow
 
 ```

@@ -51,6 +51,8 @@ variables:
   timeout: 1d
   extends: 
     - .setup
+  variables:
+    MIRROR: "bunny.deb.parrot.sh/parrot"
   script:
     - chmod +x build.sh
     - >-
