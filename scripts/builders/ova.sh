@@ -18,12 +18,12 @@ function configure_ova_guest {
     esac
 
     log "INFO" "Installing VirtualBox Guest Additions in the OVA disk..."
-    chroot "$guest" apt-get update \
+    chroot_with_apt_mirror "$guest" apt-get update \
         || error_exit "Unable to update OVA package lists"
-    chroot "$guest" env DEBIAN_FRONTEND=noninteractive apt-get \
+    chroot_with_apt_mirror "$guest" env DEBIAN_FRONTEND=noninteractive apt-get \
         install -y --no-install-recommends "${packages[@]}" \
         || error_exit "Unable to install VirtualBox Guest Additions"
-    chroot "$guest" apt-get clean \
+    chroot_with_apt_mirror "$guest" apt-get clean \
         || error_exit "Unable to clean OVA package cache"
 
     # VirtualBox drag and drop needs an X11 session on Linux guests.

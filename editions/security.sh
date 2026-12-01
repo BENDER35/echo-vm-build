@@ -27,7 +27,7 @@ function configure_security {
     log "INFO" "Installing security tools and menu preset..."
     local retries=5 attempt=1 success=false
     while [ $attempt -le $retries ]; do
-        if chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
+        if chroot_with_apt_mirror "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get update && \
             apt-get -y --install-recommends install parrot-tools-full parrot-menu-security"; then
             success=true
             break
@@ -51,7 +51,7 @@ function configure_security {
             gcc-mingw-w64-x86-64-posix
             g++-mingw-w64-x86-64-posix
         )
-        chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${MINGW_PKGS[*]}" \
+        chroot_with_apt_mirror "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y install ${MINGW_PKGS[*]}" \
             || log "WARNING" "Error installing mingw cross-compiler"
     fi
     
@@ -63,7 +63,7 @@ function configure_security {
     fi
     
     log "INFO" "Removing unwanted packages..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
+    chroot_with_apt_mirror "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y remove --purge ${IGNORE_PACKAGES[*]}" \
         || log "WARNING" "Could not remove some unwanted packages"
     
     log "INFO" "Configuring the login manager..."
@@ -72,7 +72,7 @@ function configure_security {
     chroot "$TARGET_DIR" bash -c "cp $GREETER_SRC $GREETER_DST || true"
     
     log "INFO" "Cleaning up the system..."
-    chroot "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
+    chroot_with_apt_mirror "$TARGET_DIR" bash -c "DEBIAN_FRONTEND=noninteractive apt-get -y autoremove --purge && apt-get clean" || \
         log "WARNING" "Error during system cleanup"
 
     log "INFO" "Validating required security packages..."

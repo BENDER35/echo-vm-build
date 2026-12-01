@@ -5,7 +5,9 @@
 
 VERSION="7.5"
 CODENAME="echo"
-MIRROR="deb.parrot.sh/parrot"
+DEFAULT_MIRROR="deb.parrot.sh/parrot"
+MIRROR="${MIRROR:-$DEFAULT_MIRROR}"
+MIRROR="${MIRROR%/}"
 BACKPORTS="${CODENAME}-backports"
 DEFAULT_EDITIONS=("home" "security")
 DEFAULT_ARCHS=("amd64" "arm64")

@@ -188,7 +188,7 @@ Default values can be adjusted in [`settings/config.sh`](./settings/config.sh):
 ```bash
 VERSION="7.5"                          # ParrotOS version
 CODENAME="echo"                        # Release codename
-MIRROR="deb.parrot.sh/parrot"          # APT mirror
+DEFAULT_MIRROR="deb.parrot.sh/parrot"   # APT mirror when MIRROR is unset
 DEFAULT_EDITIONS=("home" "security")   # Available editions
 DEFAULT_ARCHS=("amd64" "arm64")        # Available architectures
 DEFAULT_VARIANTS=("xfce" "mate" "gnome" "kde")  # Available DEs
