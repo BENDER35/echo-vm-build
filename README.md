@@ -332,3 +332,20 @@ $env:GH_TOKEN = "tu-token-de-github"
 ```
 
 Los repositorios de destino ya vienen configurados en `mirror.json`; también puedes indicarlos con `--repo=owner/name.git`.
+
+<!-- PLATAFORMAS:INICIO -->
+## Plataformas: Windows · Android (APK) · Termux y espejo GitHub <-> GitLab
+
+| Plataforma | Versión en este repo | Uso |
+|---|---|---|
+| Linux | Programa principal del repo (`build.sh`) | Ejecuta el programa como indica el README principal |
+| Windows | `windows/echo-vm-build.cmd` / `windows/echo-vm-build.ps1` | `powershell -ExecutionPolicy Bypass -File windows\echo-vm-build.ps1 --list` · `windows\echo-vm-build.cmd` |
+| Android (APK) | `android/echo-vm-build.apk` (WebView + puente a Termux) | Instala el APK y pulsa «Ejecutar en Termux» (requiere Termux de F-Droid) |
+| Termux | `termux/echo-vm-build.sh` | `bash termux/echo-vm-build.sh --install` · `bash termux/echo-vm-build.sh --list` · `bash termux/echo-vm-build.sh --run 1` |
+
+- **Espejo bidireccional automático:** GitHub: https://github.com/BENDER35/echo-vm-build · GitLab: https://gitlab.com/BENDER_5000/echo-vm-build
+- GitLab → GitHub: *push mirror* nativo de GitLab (Settings → Repository → Mirroring) + respaldo `mirror-pull-gitlab.yml`.
+- GitHub → GitLab: workflow `mirror-to-gitlab.yml` + `scripts/mirror.sh --to gitlab` (sin `--force`; si diverge, avisa).
+- Verificar sin escribir: `bash scripts/mirror.sh --to gitlab --verify` y `bash scripts/mirror.sh --to github --verify`.
+- Detalle completo y comandos de compilación: [`PLATAFORMAS.md`](PLATAFORMAS.md).
+<!-- PLATAFORMAS:FIN -->
