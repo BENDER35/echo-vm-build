@@ -1,0 +1,33 @@
+services:
+  home-arm64:
+    build:
+      context: .
+    image: echo-vm-arm64
+    platform: linux/arm64
+    privileged: true
+    volumes:
+      - ./images:/echo/images
+    command: ["-e", "home", "-a", "arm64", "-f", "utm", "-s", "128G"]
+
+  # Prerequisites:
+  #   docker buildx create --use
+  #   docker run --rm --privileged multiarch/qemu-user-static --reset -p yes
+  home-amd64-qcow2:
+    build:
+      context: .
+    image: echo-vm-amd64
+    platform: linux/amd64
+    privileged: true
+    volumes:
+      - ./images:/echo/images
+    command: ["-e", "home", "-a", "amd64", "-f", "qcow2", "-s", "128G"]
+
+  home-amd64-ova:
+    build:
+      context: .
+    image: echo-vm-amd64
+    platform: linux/amd64
+    privileged: true
+    volumes:
+      - ./images:/echo/images
+    command: ["-e", "home", "-a", "amd64", "-f", "ova", "-s", "128G"]
